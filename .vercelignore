@@ -7,7 +7,6 @@ HANDOFF.md
 google-services.json
 *service-account*.json
 android/.gradle/
-android/app/build/
-android/build/
+android/**/build/
 android/local.properties
 android/capacitor.build.gradle
