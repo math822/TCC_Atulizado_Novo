@@ -110,6 +110,17 @@ export async function POST(req: Request) {
       include: {
         categoria: { select: { nome: true } },
         disponibilidades: true,
+        produtos: {
+          where: {
+            nome: { equals: servico, mode: "insensitive" },
+            OR: [
+              { status: null },
+              { status: { notIn: ["indisponivel", "pausado", "inativo", "oculto"] } }
+            ]
+          },
+          select: { nome: true },
+          take: 1,
+        },
       },
     })
 
@@ -120,6 +131,12 @@ export async function POST(req: Request) {
     if (!negocio.agendamento_ativo || !categoriaPermiteAgendamento(negocio.categoria?.nome)) {
       return NextResponse.json({ error: "Este negócio não está recebendo agendamentos." }, { status: 400 })
     }
+
+    if (!negocio.produtos.length) {
+      return NextResponse.json({ error: "Escolha um dos serviços disponíveis neste negócio." }, { status: 400 })
+    }
+
+    const servicoSelecionado = negocio.produtos[0].nome
 
     if (negocio.id_usuario === sessao.id_usuario) {
       return NextResponse.json({ error: "Você não pode agendar seu próprio negócio." }, { status: 403 })
@@ -182,7 +199,7 @@ export async function POST(req: Request) {
           id_cliente: sessao.id_usuario,
           data_hora: dataHora,
           duracao_minutos: duracaoPadraoMinutos,
-          servico,
+          servico: servicoSelecionado,
           observacoes: observacoes || null,
         },
         include: {
@@ -194,7 +211,7 @@ export async function POST(req: Request) {
         data: {
           id_usuario: negocio.id_usuario,
           titulo: "Nova solicitação de agendamento",
-          mensagem: `${sessao.nome || "Um cliente"} solicitou ${servico} para ${dataHora.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}.`,
+          mensagem: `${sessao.nome || "Um cliente"} solicitou ${servicoSelecionado} para ${dataHora.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}.`,
           link: `/dashboard/agendamentos?id_negocio=${idNegocio}`,
         }
       })

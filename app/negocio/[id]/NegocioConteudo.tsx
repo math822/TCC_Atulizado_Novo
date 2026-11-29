@@ -429,6 +429,7 @@ export default function NegocioPage({
                   Escolha o serviço e o horário desejado. O empreendedor receberá sua solicitação e poderá confirmar ou recusar.
                 </p>
                 <AgendarServico
+                  key={negocio.id_negocio}
                   idNegocio={negocio.id_negocio}
                   nomeNegocio={negocio.nome}
                   servicos={negocio.produtos.map((produto: any) => produto.nome)}

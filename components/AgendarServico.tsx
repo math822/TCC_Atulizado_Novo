@@ -39,10 +39,22 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
   const [precisaLogin, setPrecisaLogin] = useState(false)
   const [enviado, setEnviado] = useState(false)
 
+  const servicosDisponiveis = Array.from(
+    new Set(servicos.map((nome) => nome.trim()).filter(Boolean))
+  )
+
   const hoje = dataLocalISO(new Date())
   const limite = dataLocalISO(new Date(Date.now() + 90 * 24 * 60 * 60 * 1000))
   const horarioMinimo = dataHoraLocalISO(new Date(Date.now() + 30 * 60 * 1000))
   const horarioMaximo = dataHoraLocalISO(new Date(Date.now() + 90 * 24 * 60 * 60 * 1000))
+
+  useEffect(() => {
+    setServico("")
+    setObservacoes("")
+    setErro("")
+    setPrecisaLogin(false)
+    setEnviado(false)
+  }, [idNegocio])
 
   useEffect(() => {
     let ativo = true
@@ -106,6 +118,11 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
 
   async function enviarSolicitacao(evento: React.FormEvent<HTMLFormElement>) {
     evento.preventDefault()
+    if (!servicosDisponiveis.includes(servico)) {
+      setErro("Escolha um dos serviços disponíveis neste negócio.")
+      return
+    }
+
     setEnviando(true)
     setErro("")
     setPrecisaLogin(false)
@@ -176,18 +193,19 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
       <div className="mt-6 space-y-4">
         <div>
           <label htmlFor="servico-agendamento" className="text-sm font-black">Serviço desejado</label>
-          <input
+          <select
             id="servico-agendamento"
             value={servico}
             onChange={(evento) => setServico(evento.target.value)}
-            list="servicos-disponiveis"
             required
-            maxLength={120}
-            className="mt-2 min-h-12 w-full rounded-2xl border border-cyan-900/15 bg-white px-4 text-base text-slate-900 outline-none transition focus:border-cyan-600 dark:border-cyan-300/20 dark:bg-slate-900 dark:text-white"
-          />
-          <datalist id="servicos-disponiveis">
-            {servicos.map((nome) => <option key={nome} value={nome} />)}
-          </datalist>
+            disabled={!servicosDisponiveis.length}
+            className="mt-2 min-h-12 w-full rounded-2xl border border-cyan-900/15 bg-white px-4 text-base text-slate-900 outline-none transition focus:border-cyan-600 disabled:cursor-not-allowed disabled:opacity-60 dark:border-cyan-300/20 dark:bg-slate-900 dark:text-white"
+          >
+            <option value="">
+              {servicosDisponiveis.length ? "Selecione um serviço" : "Nenhum serviço disponível"}
+            </option>
+            {servicosDisponiveis.map((nome) => <option key={nome} value={nome}>{nome}</option>)}
+          </select>
         </div>
 
         {carregandoConfiguracao && <p className="text-sm font-semibold text-slate-500">Carregando opções de horário...</p>}
@@ -278,7 +296,7 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
 
       <button
         type="submit"
-        disabled={enviando || carregando || configurada === null || Boolean(erroHorarios) || !dataHora || (configurada === true && !horarios.length)}
+        disabled={enviando || carregando || configurada === null || Boolean(erroHorarios) || !servicosDisponiveis.length || !servico || !dataHora || (configurada === true && !horarios.length)}
         className="press mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-orange-600 px-5 font-black text-white shadow-lg shadow-orange-600/20 transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
       >
         <Send size={18} aria-hidden="true" />
