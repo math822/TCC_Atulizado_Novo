@@ -13,9 +13,32 @@ const inter = Inter({
   display: "swap",
 })
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ladavendinha-tcc.vercel.app"
+
 export const metadata: Metadata = {
-  title: "Lá da Vendinha",
-  description: "Marketplace de negócios locais"
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Lá da Vendinha | Negócios locais",
+    template: "%s | Lá da Vendinha"
+  },
+  description: "Descubra negócios, produtos e serviços locais. Cadastre seu empreendimento, converse e agende atendimentos no Lá da Vendinha.",
+  applicationName: "Lá da Vendinha",
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "Lá da Vendinha",
+    title: "Lá da Vendinha | Negócios locais",
+    description: "Descubra negócios, produtos e serviços locais perto de você.",
+    url: "/",
+    images: [{ url: "/marca.png", alt: "Lá da Vendinha" }]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Lá da Vendinha | Negócios locais",
+    description: "Descubra negócios, produtos e serviços locais perto de você.",
+    images: ["/marca.png"]
+  },
+  robots: { index: true, follow: true }
 }
 
 // Cor da barra de status no celular e no app Android (WebView).

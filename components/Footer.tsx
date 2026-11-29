@@ -27,24 +27,21 @@ export default function Footer() {
       links: [
         ["Categorias", "/categorias"],
         ["Negócios", "/negocio"],
-        ["Produtos", "/produtos"],
       ],
     },
     {
-      titulo: "Minha conta",
+      titulo: "Participar",
       links: [
-        ["Entrar", "/login"],
         ["Criar conta", "/cadastro"],
-        ["Meu perfil", "/perfil"],
-        ["Meus agendamentos", "/meus-agendamentos"],
+        ["Entrar", "/login"],
+        ["Sobre o projeto", "/sobre"],
       ],
     },
     {
       titulo: "Para empreendedores",
       links: [
+        ["Criar conta de empreendedor", "/cadastro?tipo=empreendedor"],
         ["Cadastrar negócio", "/cadastrar-negocio"],
-        ["Painel do negócio", "/dashboard"],
-        ["Sobre o projeto", "/sobre"],
       ],
     },
   ]
@@ -64,7 +61,7 @@ export default function Footer() {
                 <span className="text-2xl font-black">Lá da Vendinha</span>
               </Link>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-300">
-                Um jeito simples e seguro de encontrar produtos, serviços e empreendedores da sua região.
+                Encontre produtos, serviços e empreendedores da sua região em um só lugar.
               </p>
               <a
                 href="mailto:contato@ladavendinha.com"
@@ -77,7 +74,7 @@ export default function Footer() {
             <div className="rounded-[28px] border border-white/10 bg-white/5 p-6 backdrop-blur">
               <p className="text-lg font-black">Precisa de ajuda?</p>
               <p className="mt-2 text-base leading-relaxed text-slate-300">
-                Use as categorias ou a busca no topo para encontrar o que procura. Tudo foi organizado para funcionar bem no celular e no computador.
+                Use as categorias ou a busca no topo para encontrar o que procura. A plataforma pode ser usada no celular e no computador.
               </p>
               <Link href="/sobre" className="mt-5 inline-flex min-h-11 items-center font-black text-orange-300 hover:text-orange-200">
                 Conheça o projeto →
@@ -107,7 +104,7 @@ export default function Footer() {
             <div>
               <h2 className="text-lg font-black text-white">App para celular</h2>
               <p className="mt-2 max-w-xl text-base leading-relaxed text-slate-300">
-                Baixe o Lá da Vendinha no seu Android e tenha o mural da sua região sempre na tela inicial.
+                Baixe o Lá da Vendinha no seu Android e tenha a plataforma sempre na tela inicial.
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <a
@@ -123,10 +120,10 @@ export default function Footer() {
 
             <div className="rounded-[28px] border border-white/10 bg-white/5 p-6 backdrop-blur">
               <p className="text-base font-black text-white">Como instalar</p>
-              <ol className="mt-3 space-y-2 text-base leading-relaxed text-slate-300">
-                <li>1. Toque em <span className="font-bold text-orange-300">Baixar para Android</span> no celular.</li>
-                <li>2. Abra o arquivo baixado e autorize <span className="font-bold text-orange-300">instalar apps desconhecidos</span> quando o Android pedir.</li>
-                <li>3. Pronto: o app abre direto no mural. Também dá para usar sem instalar, pelo Chrome.</li>
+              <ol className="mt-3 space-y-3 text-base leading-relaxed text-slate-300 marker:font-black marker:text-orange-300">
+                <li>Toque em <span className="font-bold text-orange-300">Baixar para Android</span> no celular.</li>
+                <li>Abra o arquivo baixado e autorize <span className="font-bold text-orange-300">instalar apps desconhecidos</span> quando o Android pedir. Instale somente arquivos de fonte confiável.</li>
+                <li>Pronto: o app abre a plataforma. Também é possível usar pelo navegador, sem instalar.</li>
               </ol>
             </div>
           </div>

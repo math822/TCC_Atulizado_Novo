@@ -7,25 +7,39 @@ import bcrypt from "bcryptjs"
 export async function POST(req: Request) {
   try {
     const body = await req.json()
+    const email = String(body.email || "").trim().toLowerCase()
+    const senha = String(body.senha || "")
+
+    if (!email || !senha) {
+      return NextResponse.json(
+        { error: "Informe email e senha" },
+        { status: 400 }
+      )
+    }
 
     const usuario = await prisma.usuario.findUnique({
-      where: {
-        email: body.email
-      }
+      where: { email }
     })
 
     if (!usuario) {
       return NextResponse.json(
-        { error: "Email não encontrado" },
+        { error: "Email ou senha incorretos" },
         { status: 401 }
       )
     }
 
-    const senhaCorreta = await bcrypt.compare(body.senha, usuario.senha)
+    if (usuario.tipo !== "cliente" && usuario.tipo !== "empreendedor") {
+      return NextResponse.json(
+        { error: "Conta não autorizada" },
+        { status: 403 }
+      )
+    }
+
+    const senhaCorreta = await bcrypt.compare(senha, usuario.senha)
 
     if (!senhaCorreta) {
       return NextResponse.json(
-        { error: "Senha incorreta" },
+        { error: "Email ou senha incorretos" },
         { status: 401 }
       )
     }
@@ -37,7 +51,6 @@ export async function POST(req: Request) {
       telefone: usuario.telefone,
       tipo: usuario.tipo,
       cnpj: usuario.cnpj,
-      status_verificacao: usuario.status_verificacao,
       foto_perfil: usuario.foto_perfil,
       sessao_versao: usuario.sessao_versao
     }

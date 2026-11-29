@@ -1,6 +1,13 @@
+import type { Metadata } from "next"
 import Navbar from "../../components/Navbar"
 import Footer from "../../components/Footer"
 import Reveal from "../../components/Reveal"
+
+export const metadata: Metadata = {
+  title: "Sobre o projeto",
+  description: "Conheça o Lá da Vendinha, uma plataforma para aproximar pessoas e negócios locais.",
+  alternates: { canonical: "/sobre" }
+}
 
 export default function SobrePage() {
   return (

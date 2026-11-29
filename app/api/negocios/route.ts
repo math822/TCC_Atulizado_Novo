@@ -19,17 +19,34 @@ export async function GET(req: Request) {
     const limite = Number(searchParams.get("limite")) || 0
     const pagina = Number(searchParams.get("pagina")) || 1
 
-    const where: any = {}
+    const where: any = {
+      OR: [
+        { status: null },
+        { status: { notIn: ["inativo", "pausado", "oculto"] } }
+      ]
+    }
 
     if (busca) {
-      where.OR = [
-        { nome: { contains: busca, mode: "insensitive" } },
-        { descricao: { contains: busca, mode: "insensitive" } },
-        { endereco: { bairro: { contains: busca, mode: "insensitive" } } },
-        { endereco: { cidade: { contains: busca, mode: "insensitive" } } },
-        { categoria: { nome: { contains: busca, mode: "insensitive" } } },
-        { produtos: { some: { nome: { contains: busca, mode: "insensitive" } } } }
-      ]
+      where.AND = {
+        OR: [
+          { nome: { contains: busca, mode: "insensitive" } },
+          { descricao: { contains: busca, mode: "insensitive" } },
+          { endereco: { bairro: { contains: busca, mode: "insensitive" } } },
+          { endereco: { cidade: { contains: busca, mode: "insensitive" } } },
+          { categoria: { nome: { contains: busca, mode: "insensitive" } } },
+          {
+            produtos: {
+              some: {
+                nome: { contains: busca, mode: "insensitive" },
+                OR: [
+                  { status: null },
+                  { status: { notIn: ["indisponivel", "pausado", "inativo", "oculto"] } }
+                ]
+              }
+            }
+          }
+        ]
+      }
     }
 
     if (categoria) {
@@ -56,8 +73,7 @@ export async function GET(req: Request) {
           select: {
             id_usuario: true,
             nome: true,
-            foto_perfil: true,
-            status_verificacao: true
+            foto_perfil: true
           }
         },
         categoria: true,
@@ -196,8 +212,7 @@ export async function POST(req: Request) {
           select: {
             id_usuario: true,
             nome: true,
-            foto_perfil: true,
-            status_verificacao: true
+            foto_perfil: true
           }
         },
         categoria: true,

@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs"
 import prisma from "../../../../lib/prisma"
 import { opcoesCookieSessao } from "../../../../lib/auth"
 import { criarCookieSessao } from "../../../../lib/sessao"
+import { destinoInternoSeguro } from "../../../../lib/redirect"
 
 export async function GET(req: Request) {
   try {
@@ -42,6 +43,14 @@ export async function GET(req: Request) {
       decodeURIComponent(tipoMatch[1]) === "empreendedor"
         ? "empreendedor"
         : "cliente"
+
+    const redirectMatch = cookieHeader.match(
+      /(?:^|;\s*)google_oauth_redirect=([^;]+)/
+    )
+
+    const redirect = redirectMatch
+      ? destinoInternoSeguro(decodeURIComponent(redirectMatch[1]))
+      : null
 
     // =====================================================
     // GOOGLE RETORNOU ERRO
@@ -257,10 +266,7 @@ export async function GET(req: Request) {
             email,
             senha: senhaHash,
             tipo: ehNovoEmpreendedor ? "empreendedor" : "cliente",
-            foto_perfil: fotoPerfil,
-            status_verificacao: ehNovoEmpreendedor
-              ? "pendente"
-              : "nao_solicitada"
+            foto_perfil: fotoPerfil
           }
         })
 
@@ -299,6 +305,18 @@ export async function GET(req: Request) {
       )
     }
 
+    if (
+      usuario.tipo !== "cliente" &&
+      usuario.tipo !== "empreendedor"
+    ) {
+      return NextResponse.redirect(
+        new URL(
+          `/auth/google-success?erro=tipo`,
+          req.url
+        )
+      )
+    }
+
     // =====================================================
     // DADOS SEGUROS
     // =====================================================
@@ -322,9 +340,6 @@ export async function GET(req: Request) {
       cnpj:
         usuario.cnpj,
 
-      status_verificacao:
-        usuario.status_verificacao,
-
       foto_perfil:
         usuario.foto_perfil,
 
@@ -336,17 +351,16 @@ export async function GET(req: Request) {
     // REDIRECIONAR
     // =====================================================
 
-    const destino = precisaCompletarCadastro
-      ? `/auth/google-success?origem=${origem}&completar=1`
-      : `/auth/google-success?origem=${origem}`
+    const sucesso = new URL(
+      `/auth/google-success?origem=${origem}${precisaCompletarCadastro ? "&completar=1" : ""}`,
+      req.url
+    )
 
-    const resposta =
-      NextResponse.redirect(
-        new URL(
-          destino,
-          req.url
-        )
-      )
+    if (redirect) {
+      sucesso.searchParams.set("redirect", redirect)
+    }
+
+    const resposta = NextResponse.redirect(sucesso)
 
     /*
       IMPORTANTE:
@@ -395,6 +409,32 @@ export async function GET(req: Request) {
 
     resposta.cookies.set(
       "google_oauth_origem",
+      "",
+      {
+        httpOnly: true,
+        secure:
+          process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 0,
+        path: "/"
+      }
+    )
+
+    resposta.cookies.set(
+      "google_oauth_tipo",
+      "",
+      {
+        httpOnly: true,
+        secure:
+          process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 0,
+        path: "/"
+      }
+    )
+
+    resposta.cookies.set(
+      "google_oauth_redirect",
       "",
       {
         httpOnly: true,

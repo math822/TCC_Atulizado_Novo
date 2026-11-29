@@ -5,16 +5,11 @@ import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import toast from "react-hot-toast"
 import Navbar from "../../components/Navbar"
-
-// Só aceita caminhos internos ("/dashboard"), nunca URLs absolutas (/login?redirect=https://malicioso).
-function destinoSeguro(redirect: string | null): string | null {
-  if (!redirect || !redirect.startsWith("/") || redirect.startsWith("//")) return null
-  return redirect
-}
+import { destinoInternoSeguro } from "../lib/redirect"
 
 function LoginForm() {
   const searchParams = useSearchParams()
-  const redirect = destinoSeguro(searchParams.get("redirect"))
+  const redirect = destinoInternoSeguro(searchParams.get("redirect"))
 
   const [email, setEmail] = useState("")
   const [senha, setSenha] = useState("")
@@ -82,7 +77,9 @@ function LoginForm() {
       basta redirecionar para ela.
     */
 
-    window.location.href = "/api/auth/google"
+    window.location.href = redirect
+      ? `/api/auth/google?redirect=${encodeURIComponent(redirect)}`
+      : "/api/auth/google"
   }
 
   return (
@@ -210,6 +207,8 @@ function LoginForm() {
                   <button
                     type="button"
                     onClick={() => setVerSenha(!verSenha)}
+                    aria-label={verSenha ? "Ocultar senha" : "Mostrar senha"}
+                    aria-pressed={verSenha}
                     className="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-1 text-sm font-bold text-orange-600 hover:text-orange-700"
                   >
                     {verSenha ? "Ocultar" : "Ver"}
@@ -234,7 +233,7 @@ function LoginForm() {
               </span>
 
               <Link
-                href="/cadastro"
+                href={redirect ? `/cadastro?redirect=${encodeURIComponent(redirect)}` : "/cadastro"}
                 className="link-underline ml-2 font-black text-orange-600 hover:text-orange-700"
               >
                 Criar conta
@@ -260,7 +259,7 @@ export default function Login() {
     <Suspense
       fallback={
         <main className="min-h-screen flex items-center justify-center text-slate-950 dark:text-white">
-          <p className="text-gray-500 font-bold">
+          <p className="text-gray-500 font-bold" role="status" aria-live="polite">
             Carregando...
           </p>
         </main>

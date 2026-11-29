@@ -18,20 +18,28 @@ const imagens: Record<string, string> = {
 export default function Categorias() {
   const [categorias, setCategorias] = useState<any[]>([])
   const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState(false)
+  const [recarregar, setRecarregar] = useState(0)
 
   useEffect(() => {
     async function carregar() {
+      setCarregando(true)
+      setErro(false)
       try {
         const resposta = await fetch("/api/categorias")
+        if (!resposta.ok) throw new Error("Falha ao carregar categorias")
         const dados = await resposta.json()
-        if (resposta.ok) setCategorias(dados)
+        if (!Array.isArray(dados)) throw new Error("Resposta inválida")
+        setCategorias(dados)
       } catch (error) {
-        console.log(error)
+        console.error("Erro ao carregar categorias", error)
+        setCategorias([])
+        setErro(true)
       }
       setCarregando(false)
     }
     carregar()
-  }, [])
+  }, [recarregar])
 
   return (
     <main className="min-h-screen text-slate-950 transition-colors dark:text-white">
@@ -60,6 +68,26 @@ export default function Categorias() {
         {carregando && (
           <div role="status" className="future-surface rounded-3xl py-10 text-center text-lg font-black text-orange-700 dark:text-orange-300">
             Carregando categorias...
+          </div>
+        )}
+
+        {!carregando && erro && (
+          <div role="alert" className="future-surface rounded-3xl py-12 text-center">
+            <h2 className="text-2xl font-black text-red-700 dark:text-red-300">Não foi possível carregar as categorias.</h2>
+            <p className="mt-3 text-slate-600 dark:text-slate-300">Verifique sua conexão e tente novamente.</p>
+            <button
+              type="button"
+              onClick={() => setRecarregar((valor) => valor + 1)}
+              className="press mt-6 min-h-12 rounded-2xl bg-cyan-700 px-6 font-black text-white transition hover:bg-cyan-800"
+            >
+              Tentar novamente
+            </button>
+          </div>
+        )}
+
+        {!carregando && !erro && categorias.length === 0 && (
+          <div className="future-surface rounded-3xl py-12 text-center text-slate-600 dark:text-slate-300">
+            Nenhuma categoria disponível no momento.
           </div>
         )}
 

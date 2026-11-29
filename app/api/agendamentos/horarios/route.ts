@@ -14,8 +14,11 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url)
     const idNegocio = searchParams.get("id_negocio") || ""
     const data = searchParams.get("data") || ""
-    if (!idNegocio || !/^\d{4}-\d{2}-\d{2}$/.test(data)) {
-      return NextResponse.json({ error: "Negócio e data são obrigatórios." }, { status: 400 })
+    if (!idNegocio) {
+      return NextResponse.json({ error: "Negócio é obrigatório." }, { status: 400 })
+    }
+    if (data && !/^\d{4}-\d{2}-\d{2}$/.test(data)) {
+      return NextResponse.json({ error: "Data inválida." }, { status: 400 })
     }
 
     const negocio = await prisma.negocio.findUnique({
@@ -25,12 +28,13 @@ export async function GET(req: Request) {
         disponibilidades: true
       }
     })
-    if (!negocio || !negocio.agendamento_ativo || !categoriaPermiteAgendamento(negocio.categoria?.nome)) {
+    if (!negocio || ["inativo", "pausado", "oculto"].includes(negocio.status || "") || !negocio.agendamento_ativo || !categoriaPermiteAgendamento(negocio.categoria?.nome)) {
       return NextResponse.json({ error: "Agendamentos indisponíveis." }, { status: 404 })
     }
 
-    if (!negocio.disponibilidades.length) {
-      return NextResponse.json({ configurada: false, horarios: [] })
+    const configurada = negocio.disponibilidades.length > 0
+    if (!configurada || !data) {
+      return NextResponse.json({ configurada, horarios: [] })
     }
 
     const dia = new Date(`${data}T15:00:00-03:00`).getDay()

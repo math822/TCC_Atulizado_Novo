@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import crypto from "crypto"
+import { destinoInternoSeguro } from "../../../lib/redirect"
 
 export async function GET(req: Request) {
   try {
@@ -25,6 +26,8 @@ export async function GET(req: Request) {
       searchParams.get("tipo") === "empreendedor"
         ? "empreendedor"
         : "cliente"
+
+    const redirect = destinoInternoSeguro(searchParams.get("redirect"))
 
     const redirectUri =
       process.env.GOOGLE_REDIRECT_URI ||
@@ -68,6 +71,14 @@ export async function GET(req: Request) {
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       maxAge: 600,
+      path: "/",
+    })
+
+    resposta.cookies.set("google_oauth_redirect", redirect || "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: redirect ? 600 : 0,
       path: "/",
     })
 

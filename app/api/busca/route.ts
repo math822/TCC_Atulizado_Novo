@@ -14,13 +14,29 @@ export async function GET(req: Request) {
       prisma.negocio.findMany({
         where: {
           OR: [
-            { nome: { contains: q, mode: "insensitive" } },
-            { descricao: { contains: q, mode: "insensitive" } },
-            { endereco: { bairro: { contains: q, mode: "insensitive" } } },
-            { endereco: { cidade: { contains: q, mode: "insensitive" } } },
-            { categoria: { nome: { contains: q, mode: "insensitive" } } },
-            { produtos: { some: { nome: { contains: q, mode: "insensitive" } } } }
-          ]
+            { status: null },
+            { status: { notIn: ["inativo", "pausado", "oculto"] } }
+          ],
+          AND: {
+            OR: [
+              { nome: { contains: q, mode: "insensitive" } },
+              { descricao: { contains: q, mode: "insensitive" } },
+              { endereco: { bairro: { contains: q, mode: "insensitive" } } },
+              { endereco: { cidade: { contains: q, mode: "insensitive" } } },
+              { categoria: { nome: { contains: q, mode: "insensitive" } } },
+              {
+                produtos: {
+                  some: {
+                    nome: { contains: q, mode: "insensitive" },
+                    OR: [
+                      { status: null },
+                      { status: { notIn: ["indisponivel", "pausado", "inativo", "oculto"] } }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
         },
         select: {
           id_negocio: true,

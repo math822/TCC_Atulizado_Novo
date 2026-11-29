@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import toast from "react-hot-toast"
 import Navbar from "../../components/Navbar"
+import { destinoInternoSeguro } from "../lib/redirect"
 
 export default function Cadastro() {
     const [nome, setNome] = useState("")
@@ -14,6 +15,7 @@ export default function Cadastro() {
 
     const [verSenha, setVerSenha] = useState(false)
     const [tipo, setTipo] = useState("cliente")
+    const [redirect, setRedirect] = useState("")
     const [carregando, setCarregando] = useState(false)
 
     // Google
@@ -26,6 +28,10 @@ export default function Cadastro() {
     useEffect(() => {
         const capacitor = (window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor
         if (capacitor?.isNativePlatform?.()) setEmApp(true)
+
+        const parametros = new URLSearchParams(window.location.search)
+        setRedirect(destinoInternoSeguro(parametros.get("redirect")) || "")
+        if (parametros.get("tipo") === "empreendedor") setTipo("empreendedor")
     }, [])
 
     function formatarCNPJ(valor: string) {
@@ -107,13 +113,13 @@ export default function Cadastro() {
 
             toast.success(
                 tipo === "empreendedor"
-                    ? "Conta criada! CNPJ enviado para verificação."
+                    ? "Conta de empreendedor criada com sucesso!"
                     : "Conta criada com sucesso!"
             )
 
             setTimeout(() => {
-                window.location.href =
-                    tipo === "empreendedor" ? "/dashboard" : "/login"
+                window.location.href = redirect
+                    || (tipo === "empreendedor" ? "/dashboard" : "/login")
             }, 1000)
         } catch {
             toast.error("Erro de conexão")
@@ -128,8 +134,7 @@ export default function Cadastro() {
     function continuarComGoogle() {
         setCarregandoGoogle(true)
 
-        window.location.href =
-            `/api/auth/google?origem=cadastro&tipo=${tipoGoogle}`
+        window.location.href = `/api/auth/google?origem=cadastro&tipo=${tipoGoogle}${redirect ? `&redirect=${encodeURIComponent(redirect)}` : ""}`
     }
 
     return (
@@ -236,6 +241,7 @@ export default function Cadastro() {
 
                     {/* FORMULÁRIO */}
                     <form onSubmit={cadastrar} className="space-y-5">
+                        <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">Todos os campos são obrigatórios. O CNPJ é exigido apenas para empreendedores.</p>
 
                         {/* NOME */}
                         <div>
@@ -359,7 +365,7 @@ export default function Cadastro() {
                                 />
 
                                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-                                    O CNPJ será enviado para verificação.
+                                    Informe o CNPJ da sua empresa.
                                 </p>
 
                             </div>
@@ -380,6 +386,7 @@ export default function Cadastro() {
                                 <input
                                     id="senha"
                                     required
+                                    minLength={8}
                                     type={verSenha ? "text" : "password"}
                                     autoComplete="new-password"
                                     value={senha}
@@ -391,12 +398,15 @@ export default function Cadastro() {
                                 <button
                                     type="button"
                                     onClick={() => setVerSenha(!verSenha)}
+                                    aria-label={verSenha ? "Ocultar senha" : "Mostrar senha"}
+                                    aria-pressed={verSenha}
                                     className="absolute right-4 top-1/2 -translate-y-1/2 text-orange-600 font-black"
                                 >
                                     {verSenha ? "Ocultar" : "Ver"}
                                 </button>
 
                             </div>
+                            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Use pelo menos 8 caracteres.</p>
 
                         </div>
 
@@ -535,7 +545,7 @@ export default function Cadastro() {
                             <div className="mt-6 p-4 rounded-2xl bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-900">
 
                                 <p className="text-sm text-orange-800 dark:text-orange-200 font-bold">
-                                    🔐 O cadastro de empreendedor pelo Google também exigirá um CNPJ para verificação.
+                                    🔐 O cadastro de empreendedor pelo Google também exigirá um CNPJ.
                                 </p>
 
                             </div>

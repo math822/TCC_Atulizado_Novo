@@ -13,6 +13,7 @@ import Reveal from "../components/Reveal"
 export default function Home() {
   const [negocios, setNegocios] = useState<any[]>([])
   const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState(false)
   const [busca, setBusca] = useState("")
   const [favoritos, setFavoritos] = useState<string[]>([])
 
@@ -39,43 +40,49 @@ export default function Home() {
   }, [busca, cidadeUsuario])
 
   async function buscarNegocios() {
-    try {
-      setCarregando(true)
+    setCarregando(true)
+    setErro(false)
 
-      // Busca com texto: mostra resultados filtrados (ignora recorte regional)
+    try {
       if (busca.trim()) {
         const resposta = await fetch(
           `/api/negocios?busca=${encodeURIComponent(busca)}&ordenar=avaliacao`
         )
+        if (!resposta.ok) throw new Error("Falha ao buscar negócios")
         const dados = await resposta.json()
-        setNegocios(resposta.ok && Array.isArray(dados) ? dados : [])
-        setCarregando(false)
+        if (!Array.isArray(dados)) throw new Error("Resposta inválida")
+        setNegocios(dados)
         return
       }
 
-      // Sem busca: destaques (um por categoria). Região primeiro, geral preenche.
       const geralResposta = await fetch(
         `/api/negocios?ordenar=avaliacao&destaques=true`
       )
-      const geral = geralResposta.ok ? await geralResposta.json() : []
+      if (!geralResposta.ok) throw new Error("Falha ao buscar negócios")
+      const geral = await geralResposta.json()
+      if (!Array.isArray(geral)) throw new Error("Resposta inválida")
 
       if (!cidadeUsuario) {
-        setNegocios(Array.isArray(geral) ? geral : [])
-        setCarregando(false)
+        setNegocios(geral)
         return
       }
 
       const regiaoResposta = await fetch(
         `/api/negocios?ordenar=avaliacao&destaques=true&cidade=${encodeURIComponent(cidadeUsuario)}`
       )
-      const regiao = regiaoResposta.ok ? await regiaoResposta.json() : []
-
-      setNegocios(mesclarPorCategoria(regiao, geral))
+      if (!regiaoResposta.ok) {
+        setNegocios(geral)
+        return
+      }
+      const regiao = await regiaoResposta.json()
+      setNegocios(Array.isArray(regiao) ? mesclarPorCategoria(regiao, geral) : geral)
     } catch (error) {
+      console.error("Erro ao buscar negócios", error)
       setNegocios([])
+      setErro(true)
+    } finally {
+      setCarregando(false)
     }
-
-    setCarregando(false)
   }
 
   // Junta lista priorizada + lista de backup garantindo 1 por categoria
@@ -255,14 +262,32 @@ export default function Home() {
         </div>
 
         {carregando && (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-10 shadow-xl text-center">
+          <div role="status" className="bg-white dark:bg-slate-900 rounded-3xl p-10 shadow-xl text-center">
             <p className="text-orange-600 font-black">
               Carregando negócios...
             </p>
           </div>
         )}
 
-        {!carregando && negocios.length === 0 && (
+        {!carregando && erro && (
+          <div role="alert" className="bg-white dark:bg-slate-900 rounded-3xl p-10 shadow-xl text-center">
+            <h3 className="text-3xl font-black text-red-700 dark:text-red-300">
+              Não foi possível carregar os negócios
+            </h3>
+            <p className="text-gray-500 dark:text-gray-300 mt-3">
+              Verifique sua conexão e tente novamente.
+            </p>
+            <button
+              type="button"
+              onClick={buscarNegocios}
+              className="press mt-6 min-h-12 rounded-2xl bg-cyan-700 px-6 font-black text-white transition hover:bg-cyan-800"
+            >
+              Tentar novamente
+            </button>
+          </div>
+        )}
+
+        {!carregando && !erro && negocios.length === 0 && (
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-10 shadow-xl text-center">
             <h3 className="text-3xl font-black text-orange-600">
               Nenhum negócio encontrado

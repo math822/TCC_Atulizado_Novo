@@ -1,5 +1,12 @@
+import type { Metadata } from "next"
 import Navbar from "../../components/Navbar"
 import Footer from "../../components/Footer"
+
+export const metadata: Metadata = {
+  title: "Termos de Uso",
+  description: "Regras gerais para utilização da plataforma Lá da Vendinha.",
+  alternates: { canonical: "/termos" }
+}
 
 export default function TermosPage() {
   return (

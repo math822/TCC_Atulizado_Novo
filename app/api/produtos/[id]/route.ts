@@ -14,7 +14,7 @@ export async function GET(
       where: {
         id_produto: id
       },
-      include: { negocio: { select: { id_usuario: true } } }
+      include: { negocio: { select: { id_usuario: true, status: true } } }
     })
 
     if (!produto) {
@@ -24,10 +24,11 @@ export async function GET(
       )
     }
 
-    const oculto = ["indisponivel", "pausado", "inativo"].includes(produto.status || "")
+    const oculto = ["indisponivel", "pausado", "inativo", "oculto"].includes(produto.status || "") ||
+      ["inativo", "pausado", "oculto"].includes(produto.negocio.status || "")
     if (oculto) {
       const sessao = await lerSessao()
-      if (sessao?.id_usuario !== produto.negocio.id_usuario && sessao?.tipo !== "admin") {
+      if (sessao?.id_usuario !== produto.negocio.id_usuario) {
         return NextResponse.json({ error: "Produto não encontrado" }, { status: 404 })
       }
     }

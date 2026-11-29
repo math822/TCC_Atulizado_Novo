@@ -23,24 +23,18 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!["cliente", "empreendedor", "admin"].includes(tipo)) {
+    if (senha.length < 8) {
       return NextResponse.json(
-        { error: "Tipo de usuário inválido" },
+        { error: "A senha deve ter pelo menos 8 caracteres" },
         { status: 400 }
       )
     }
 
-    if (tipo === "admin") {
-      // Sem ADMIN_SECRET definido, a comparação abaixo passaria para qualquer um
-      // (undefined === undefined), então a rota falha fechada.
-      const secret = process.env.ADMIN_SECRET
-
-      if (!secret || body.adminSecret !== secret) {
-        return NextResponse.json(
-          { error: "Credencial de administrador inválida" },
-          { status: 403 }
-        )
-      }
+    if (!["cliente", "empreendedor"].includes(tipo)) {
+      return NextResponse.json(
+        { error: "Tipo de usuário inválido" },
+        { status: 400 }
+      )
     }
 
     let cnpj: string | null = null
@@ -98,11 +92,7 @@ export async function POST(req: Request) {
         senha: senhaHash,
         telefone,
         tipo,
-        cnpj,
-        status_verificacao:
-          tipo === "empreendedor"
-            ? "pendente"
-            : "nao_solicitada"
+        cnpj
       }
     })
 
@@ -113,7 +103,6 @@ export async function POST(req: Request) {
       telefone: usuario.telefone,
       tipo: usuario.tipo,
       cnpj: usuario.cnpj,
-      status_verificacao: usuario.status_verificacao,
       foto_perfil: usuario.foto_perfil,
       sessao_versao: usuario.sessao_versao
     }
@@ -121,7 +110,7 @@ export async function POST(req: Request) {
     const resposta = NextResponse.json({
       message:
         tipo === "empreendedor"
-          ? "Cadastro realizado. Seu CNPJ está pendente de verificação."
+          ? "Cadastro de empreendedor realizado com sucesso"
           : "Usuário cadastrado com sucesso",
       usuario: usuarioSeguro
     })

@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { destinoInternoSeguro } from "../../lib/redirect"
 
 export default function GoogleSuccess() {
   const [mensagem, setMensagem] = useState(
@@ -68,9 +69,17 @@ export default function GoogleSuccess() {
           const completar =
             params.get("completar")
 
+          const redirect =
+            destinoInternoSeguro(params.get("redirect"))
+
           if (completar === "1") {
             window.location.href =
               "/completar-cadastro"
+            return
+          }
+
+          if (redirect) {
+            window.location.href = redirect
             return
           }
 
@@ -121,7 +130,7 @@ export default function GoogleSuccess() {
           ✓
         </div>
 
-        <h1 className="text-3xl font-black">{mensagem}</h1>
+        <h1 className="text-3xl font-black" role="status" aria-live="polite">{mensagem}</h1>
 
         <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">
           Aguarde enquanto preparamos sua conta...

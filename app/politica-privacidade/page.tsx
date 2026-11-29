@@ -1,5 +1,12 @@
+import type { Metadata } from "next"
 import Navbar from "../../components/Navbar"
 import Footer from "../../components/Footer"
+
+export const metadata: Metadata = {
+  title: "Política de Privacidade",
+  description: "Informações sobre o tratamento de dados na plataforma Lá da Vendinha.",
+  alternates: { canonical: "/politica-privacidade" }
+}
 
 export default function PoliticaPrivacidadePage() {
   return (

@@ -12,6 +12,14 @@ function urlObjeto(chave: string) {
   return `${base}/storage/v1/object/public/${BUCKET}/${chave}`
 }
 
+function detectarTipoImagem(bytes: Uint8Array): string | null {
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg"
+  if ([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((byte, i) => bytes[i] === byte)) return "image/png"
+  if (String.fromCharCode(...bytes.slice(0, 6)) === "GIF87a" || String.fromCharCode(...bytes.slice(0, 6)) === "GIF89a") return "image/gif"
+  if (String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP") return "image/webp"
+  return null
+}
+
 async function garantirBucket(servidor: string, chave: string) {
   const resposta = await fetch(`${servidor}/storage/v1/bucket`, {
     method: "POST",
@@ -59,9 +67,18 @@ export async function POST(req: Request) {
       )
     }
 
-    const extensao = (arquivo.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")
-    const nomeLimpo = arquivo.name.replace(/[^\w.-]/g, "").replace(/ /g, "-") || "imagem"
-    const chaveObjeto = `${sessao.id_usuario}/${Date.now()}-${nomeLimpo}`
+    const conteudo = new Uint8Array(await arquivo.arrayBuffer())
+    const tipoImagem = detectarTipoImagem(conteudo)
+    if (!tipoImagem) {
+      return NextResponse.json(
+        { error: "Formato não suportado. Envie uma imagem JPG, PNG, WEBP ou GIF." },
+        { status: 400 }
+      )
+    }
+
+    const extensao = tipoImagem.split("/")[1].replace("jpeg", "jpg")
+    const nomeLimpo = arquivo.name.replace(/\.[^.]+$/, "").replace(/[^\w.-]/g, "").replace(/ /g, "-") || "imagem"
+    const chaveObjeto = `${sessao.id_usuario}/${Date.now()}-${nomeLimpo}.${extensao}`
 
     await garantirBucket(servidor, chave)
 
@@ -69,10 +86,10 @@ export async function POST(req: Request) {
       method: "POST",
       headers: {
         Authorization: `Bearer ${chave}`,
-        "Content-Type": arquivo.type,
+        "Content-Type": tipoImagem,
         "x-upsert": "true"
       },
-      body: await arquivo.arrayBuffer()
+      body: conteudo
     })
 
     if (!envio.ok) {

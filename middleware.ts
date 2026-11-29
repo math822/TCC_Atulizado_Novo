@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
 import { lerCookieSessao } from "./app/lib/sessao"
+import { destinoInternoSeguro } from "./app/lib/redirect"
 
 interface Sessao {
   id_usuario?: string
@@ -13,7 +14,6 @@ async function lerSessao(request: NextRequest): Promise<Sessao | null> {
   return (await lerCookieSessao(cookie?.value)) as Sessao | null
 }
 
-// Rotas que pertencem à área do empreendedor (também liberadas para admin)
 const rotasEmpreendedor = [
   "/dashboard",
   "/cadastrar-negocio",
@@ -23,23 +23,17 @@ const rotasEmpreendedor = [
   "/completar-cadastro"
 ]
 
-// Rotas que qualquer conta logada pode acessar
 const rotasLogados = [
   "/mensagens",
   "/perfil",
   "/meus-agendamentos"
 ]
 
-const rotaAdmin = "/admin"
-
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
   const sessao = await lerSessao(request)
   const logado = Boolean(sessao?.id_usuario)
-  const tipo = sessao?.tipo
-
-  const ehEmpreendedor = tipo === "empreendedor" || tipo === "admin"
-  const ehAdmin = tipo === "admin"
+  const ehEmpreendedor = sessao?.tipo === "empreendedor"
 
   const precisaEmpreendedor = rotasEmpreendedor.some((rota) =>
     pathname.startsWith(rota)
@@ -47,26 +41,18 @@ export async function middleware(request: NextRequest) {
   const precisaLogado = rotasLogados.some((rota) =>
     pathname.startsWith(rota)
   )
-  const precisaAdmin = pathname.startsWith(rotaAdmin)
 
-  // Sem sessão: manda para o login preservando o destino
-  if ((precisaEmpreendedor || precisaLogado || precisaAdmin) && !logado) {
+  if ((precisaEmpreendedor || precisaLogado) && !logado) {
     const destino = new URL("/login", request.url)
-    destino.searchParams.set("redirect", pathname)
+    const retorno = destinoInternoSeguro(`${pathname}${request.nextUrl.search}`)
+    destino.searchParams.set("redirect", retorno || pathname)
     return NextResponse.redirect(destino)
   }
 
-  // Logado, mas sem o papel necessário: volta para a home com aviso
-  if (logado) {
-    const semPermissao =
-      (precisaEmpreendedor && !ehEmpreendedor) ||
-      (precisaAdmin && !ehAdmin)
-
-    if (semPermissao) {
-      const destino = new URL("/", request.url)
-      destino.searchParams.set("acesso", "negado")
-      return NextResponse.redirect(destino)
-    }
+  if (logado && precisaEmpreendedor && !ehEmpreendedor) {
+    const destino = new URL("/", request.url)
+    destino.searchParams.set("acesso", "negado")
+    return NextResponse.redirect(destino)
   }
 
   return NextResponse.next()
@@ -82,7 +68,6 @@ export const config = {
     "/completar-cadastro/:path*",
     "/mensagens/:path*",
     "/perfil/:path*",
-    "/meus-agendamentos/:path*",
-    "/admin/:path*"
+    "/meus-agendamentos/:path*"
   ]
 }

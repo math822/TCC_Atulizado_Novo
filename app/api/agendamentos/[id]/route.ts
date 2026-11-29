@@ -40,7 +40,7 @@ export async function PATCH(
 
     const ehCliente = usuario.tipo === "cliente" && agendamento.id_cliente === sessao.id_usuario
     const ehEmpreendedor =
-      (usuario.tipo === "empreendedor" || usuario.tipo === "admin") &&
+      usuario.tipo === "empreendedor" &&
       agendamento.negocio.id_usuario === sessao.id_usuario
 
     if (!ehCliente && !ehEmpreendedor) {

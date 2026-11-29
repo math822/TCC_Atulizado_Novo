@@ -9,17 +9,16 @@ datasource db {
 }
 
 model Usuario {
-  id_usuario         String            @id @default(uuid())
-  nome               String
-  email              String            @unique
-  senha              String
-  telefone           String?
-  tipo               TipoUsuario
-  cnpj               String?           @unique
-  status_verificacao StatusVerificacao @default(nao_solicitada)
-  foto_perfil        String?
-  data_cadastro      DateTime          @default(now())
-  sessao_versao      Int               @default(0)
+  id_usuario    String      @id @default(uuid())
+  nome          String
+  email         String      @unique
+  senha         String
+  telefone      String?
+  tipo          TipoUsuario
+  cnpj          String?     @unique
+  foto_perfil   String?
+  data_cadastro DateTime    @default(now())
+  sessao_versao Int         @default(0)
 
   negocios     Negocio[]
   avaliacoes   Avaliacao[]
@@ -259,12 +258,4 @@ enum StatusAgendamento {
 enum TipoUsuario {
   cliente
   empreendedor
-  admin
-}
-
-enum StatusVerificacao {
-  nao_solicitada
-  pendente
-  aprovado
-  rejeitado
 }

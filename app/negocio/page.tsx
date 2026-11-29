@@ -12,6 +12,8 @@ export default function NegociosPage() {
   const [favoritos, setFavoritos] = useState<string[]>([])
   const [carregando, setCarregando] = useState(true)
   const [carregandoMais, setCarregandoMais] = useState(false)
+  const [erro, setErro] = useState(false)
+  const [erroMais, setErroMais] = useState(false)
   const [pagina, setPagina] = useState(1)
   const [temMais, setTemMais] = useState(false)
 
@@ -23,28 +25,39 @@ export default function NegociosPage() {
   }, [])
 
   async function buscarNegocios(numeroPagina: number) {
-    try {
-      if (numeroPagina === 1) setCarregando(true)
-      else setCarregandoMais(true)
+    if (numeroPagina === 1) {
+      setCarregando(true)
+      setErro(false)
+    } else {
+      setCarregandoMais(true)
+      setErroMais(false)
+    }
 
+    try {
       const resposta = await fetch(
         `/api/negocios?limite=${POR_PAGINA}&pagina=${numeroPagina}`
       )
+      if (!resposta.ok) throw new Error("Falha ao carregar negócios")
       const dados = await resposta.json()
+      if (!Array.isArray(dados)) throw new Error("Resposta inválida")
 
-      if (resposta.ok) {
-        setNegocios((anterior) =>
-          numeroPagina === 1 ? dados : [...anterior, ...dados]
-        )
-        setPagina(numeroPagina)
-        setTemMais(dados.length === POR_PAGINA)
-      }
+      setNegocios((anterior) =>
+        numeroPagina === 1 ? dados : [...anterior, ...dados]
+      )
+      setPagina(numeroPagina)
+      setTemMais(dados.length === POR_PAGINA)
     } catch (error) {
-      console.log("Erro ao buscar negócios", error)
+      console.error("Erro ao buscar negócios", error)
+      if (numeroPagina === 1) {
+        setNegocios([])
+        setErro(true)
+      } else {
+        setErroMais(true)
+      }
+    } finally {
+      setCarregando(false)
+      setCarregandoMais(false)
     }
-
-    setCarregando(false)
-    setCarregandoMais(false)
   }
 
   async function buscarFavoritos() {
@@ -146,14 +159,32 @@ export default function NegociosPage() {
         </div>
 
         {carregando && (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-10 shadow-xl text-center">
+          <div role="status" className="bg-white dark:bg-slate-900 rounded-3xl p-10 shadow-xl text-center">
             <p className="text-orange-600 font-black">
               Carregando negócios...
             </p>
           </div>
         )}
 
-        {!carregando && negocios.length === 0 && (
+        {!carregando && erro && (
+          <div role="alert" className="bg-white dark:bg-slate-900 rounded-3xl p-10 shadow-xl text-center">
+            <h3 className="text-3xl font-black text-red-700 dark:text-red-300">
+              Não foi possível carregar os negócios
+            </h3>
+            <p className="text-gray-500 dark:text-gray-300 mt-3">
+              Verifique sua conexão e tente novamente.
+            </p>
+            <button
+              type="button"
+              onClick={() => buscarNegocios(1)}
+              className="mt-6 inline-block bg-cyan-700 hover:bg-cyan-800 text-white px-6 py-3 rounded-2xl font-black"
+            >
+              Tentar novamente
+            </button>
+          </div>
+        )}
+
+        {!carregando && !erro && negocios.length === 0 && (
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-10 shadow-xl text-center">
             <h3 className="text-3xl font-black text-orange-600">
               Nenhum negócio cadastrado ainda
@@ -250,13 +281,18 @@ export default function NegociosPage() {
 
         {temMais && (
           <div className="mt-10 text-center">
+            {erroMais && (
+              <p role="alert" className="mb-4 font-bold text-red-700 dark:text-red-300">
+                Não foi possível carregar mais negócios.
+              </p>
+            )}
             <button
               type="button"
               onClick={() => buscarNegocios(pagina + 1)}
               disabled={carregandoMais}
               className="press min-h-12 rounded-2xl border-2 border-orange-600 px-8 font-black text-orange-700 transition hover:bg-orange-50 dark:text-orange-300 dark:hover:bg-slate-800 disabled:opacity-60"
             >
-              {carregandoMais ? "Carregando..." : "Carregar mais negócios"}
+              {carregandoMais ? "Carregando..." : erroMais ? "Tentar novamente" : "Carregar mais negócios"}
             </button>
           </div>
         )}

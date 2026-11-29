@@ -23,7 +23,7 @@ export async function GET(
           where: {
             OR: [
               { status: null },
-              { status: { notIn: ["indisponivel", "pausado", "inativo"] } }
+              { status: { notIn: ["indisponivel", "pausado", "inativo", "oculto"] } }
             ]
           }
         },
@@ -36,8 +36,7 @@ export async function GET(
           select: {
             id_usuario: true,
             nome: true,
-            foto_perfil: true,
-            status_verificacao: true
+            foto_perfil: true
           }
         },
         categoria: true,
@@ -53,7 +52,15 @@ export async function GET(
     }
 
     const sessao = await lerSessao()
-    const podeVerTelefone = sessao?.id_usuario === negocio.id_usuario || sessao?.tipo === "admin"
+    const negocioOculto = ["inativo", "pausado", "oculto"].includes(negocio.status || "")
+    if (negocioOculto && sessao?.id_usuario !== negocio.id_usuario) {
+      return NextResponse.json(
+        { error: "Negócio não encontrado" },
+        { status: 404 }
+      )
+    }
+
+    const podeVerTelefone = sessao?.id_usuario === negocio.id_usuario
     return NextResponse.json(podeVerTelefone ? negocio : { ...negocio, telefone: undefined })
   } catch (error) {
     return NextResponse.json(

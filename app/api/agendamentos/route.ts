@@ -33,7 +33,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "Apenas clientes podem consultar seus agendamentos." }, { status: 403 })
     }
 
-    if (papel === "empreendedor" && usuario.tipo !== "empreendedor" && usuario.tipo !== "admin") {
+    if (papel === "empreendedor" && usuario.tipo !== "empreendedor") {
       return NextResponse.json({ error: "Apenas empreendedores podem consultar a agenda." }, { status: 403 })
     }
 
@@ -113,7 +113,7 @@ export async function POST(req: Request) {
       },
     })
 
-    if (!negocio) {
+    if (!negocio || ["inativo", "pausado", "oculto"].includes(negocio.status || "")) {
       return NextResponse.json({ error: "Negócio não encontrado." }, { status: 404 })
     }
 

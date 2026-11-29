@@ -7,9 +7,8 @@ export interface Sessao {
   id_usuario: string
   nome?: string
   email?: string
-  tipo?: string
+  tipo?: "cliente" | "empreendedor"
   cnpj?: string | null
-  status_verificacao?: string
   foto_perfil?: string | null
   sessao_versao?: number
 }
@@ -62,6 +61,7 @@ export async function lerSessao(): Promise<Sessao | null> {
     select: { sessao_versao: true, tipo: true },
   })
   if (!usuario || Number(dados.sessao_versao ?? 0) !== usuario.sessao_versao) return null
+  if (usuario.tipo !== "cliente" && usuario.tipo !== "empreendedor") return null
 
   return { ...dados, tipo: usuario.tipo } as unknown as Sessao
 }
@@ -104,7 +104,7 @@ async function carregarUsuario(): Promise<{ sessao: Sessao; usuario: any } | nul
 }
 
 // Retorna null quando a ação é permitida, ou uma NextResponse de erro (401/403/404) quando bloqueada.
-// Garante que quem executa a ação é um empreendedor (ou admin) autenticado no banco.
+// Garante que quem executa a ação é um empreendedor autenticado no banco.
 export async function exigirEmpreendedor(idAlvo?: string): Promise<NextResponse | null> {
   const dados = await carregarUsuario()
 
@@ -117,14 +117,14 @@ export async function exigirEmpreendedor(idAlvo?: string): Promise<NextResponse 
 
   const { usuario } = dados
 
-  if (usuario.tipo !== "empreendedor" && usuario.tipo !== "admin") {
+  if (usuario.tipo !== "empreendedor") {
     return NextResponse.json(
       { error: "Apenas contas de empreendedor podem realizar esta ação." },
       { status: 403 }
     )
   }
 
-  if (idAlvo && idAlvo !== usuario.id_usuario && usuario.tipo !== "admin") {
+  if (idAlvo && idAlvo !== usuario.id_usuario) {
     return NextResponse.json(
       { error: "Você não pode gerenciar dados de outro usuário." },
       { status: 403 }
@@ -134,7 +134,7 @@ export async function exigirEmpreendedor(idAlvo?: string): Promise<NextResponse 
   return null
 }
 
-// Retorna null quando o usuário é dono do negócio (ou admin), ou uma NextResponse de erro quando não.
+// Retorna null quando o usuário é dono do negócio, ou uma NextResponse de erro quando não.
 export async function exigirDonoNegocio(id_negocio: string): Promise<NextResponse | null> {
 
   const dados = await carregarUsuario()
@@ -148,7 +148,7 @@ export async function exigirDonoNegocio(id_negocio: string): Promise<NextRespons
 
   const { usuario } = dados
 
-  if (usuario.tipo !== "empreendedor" && usuario.tipo !== "admin") {
+  if (usuario.tipo !== "empreendedor") {
     return NextResponse.json(
       { error: "Apenas contas de empreendedor podem realizar esta ação." },
       { status: 403 }
@@ -166,7 +166,7 @@ export async function exigirDonoNegocio(id_negocio: string): Promise<NextRespons
     )
   }
 
-  if (negocio.id_usuario !== usuario.id_usuario && usuario.tipo !== "admin") {
+  if (negocio.id_usuario !== usuario.id_usuario) {
     return NextResponse.json(
       { error: "Você não tem permissão sobre este negócio." },
       { status: 403 }
@@ -174,25 +174,4 @@ export async function exigirDonoNegocio(id_negocio: string): Promise<NextRespons
   }
 
   return null
-}
-
-// Bloqueia tudo que é da área de administração: só conta tipo "admin" passa.
-export async function exigirAdmin(): Promise<Sessao | NextResponse> {
-  const dados = await carregarUsuario()
-
-  if (!dados) {
-    return NextResponse.json(
-      { error: "Faça login para continuar." },
-      { status: 401 }
-    )
-  }
-
-  if (dados.usuario.tipo !== "admin") {
-    return NextResponse.json(
-      { error: "Acesso restrito a administradores." },
-      { status: 403 }
-    )
-  }
-
-  return dados.sessao
 }

@@ -216,7 +216,7 @@ export default function PerfilPage() {
                                         {editarAberto ? "Fechar edição" : "Editar perfil"}
                                     </button>
 
-                                    {(usuario.tipo === "empreendedor" || usuario.tipo === "admin") && (
+                                    {usuario.tipo === "empreendedor" && (
                                         <Link
                                             href="/dashboard"
                                             className="press rounded-2xl bg-white/15 px-6 py-4 font-black transition hover:bg-white/25"
@@ -249,15 +249,6 @@ export default function PerfilPage() {
                                     >
                                         💬 Mensagens
                                     </Link>
-
-                                    {usuario.tipo === "admin" && (
-                                        <Link
-                                            href="/admin"
-                                            className="press rounded-2xl bg-black/20 px-6 py-4 font-black transition hover:bg-black/30"
-                                        >
-                                            Painel admin
-                                        </Link>
-                                    )}
 
                                     <button
                                         onClick={sairDaConta}

@@ -57,8 +57,7 @@ export async function POST(req: Request) {
       where: { id_usuario: sessao.id_usuario },
       data: {
         tipo: "empreendedor",
-        cnpj,
-        status_verificacao: "pendente"
+        cnpj
       }
     })
 
@@ -69,13 +68,12 @@ export async function POST(req: Request) {
       telefone: usuario.telefone,
       tipo: usuario.tipo,
       cnpj: usuario.cnpj,
-      status_verificacao: usuario.status_verificacao,
       foto_perfil: usuario.foto_perfil,
       sessao_versao: usuario.sessao_versao
     }
 
     const resposta = NextResponse.json({
-      message: "Cadastro de empreendedor concluído! CNPJ enviado para verificação.",
+      message: "Cadastro de empreendedor concluído com sucesso!",
       usuario: usuarioSeguro
     })
 

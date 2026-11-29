@@ -177,16 +177,6 @@ export default function Dashboard() {
           </div>
         </section>
 
-        {usuario?.tipo === "empreendedor" && usuario?.status_verificacao === "pendente" && (
-          <section className="mt-6 rounded-3xl border border-amber-300 bg-amber-50 p-6 text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-200">
-            <p className="font-black">⏳ Verificação pendente</p>
-            <p className="mt-2 text-sm font-semibold">
-              Seu CNPJ está em análise pela equipe da Vendinha. Você já pode cadastrar negócios,
-              mas sua conta será destacada como verificada assim que a análise for concluída.
-            </p>
-          </section>
-        )}
-
         <section className="mt-8 grid gap-6 md:grid-cols-3">
           <div className="future-card rounded-3xl p-8">
             <p className="font-bold text-slate-600 dark:text-slate-300">

@@ -97,7 +97,7 @@ export default function Navbar({
         return () => document.removeEventListener("mousedown", aoClicarFora)
     }, [])
 
-    // Monta a lista de notificações ativas (mensagens + verificação)
+    // Monta a lista de notificações ativas (mensagens + notificações da conta)
     const notificacoes: { id?: string; icone: string; texto: string; href: string }[] = []
     if (usuario) {
         if (naoLidas > 0) {
@@ -106,15 +106,6 @@ export default function Navbar({
                 texto: `Você tem ${naoLidas} mensagem${naoLidas > 1 ? "ns" : ""} não lida${naoLidas > 1 ? "s" : ""}`,
                 href: "/mensagens"
             })
-        }
-        if (usuario.tipo === "empreendedor") {
-            if (usuario.status_verificacao === "pendente") {
-                notificacoes.push({ icone: "⏳", texto: "Seu negócio está em análise de verificação", href: "/dashboard" })
-            } else if (usuario.status_verificacao === "aprovado") {
-                notificacoes.push({ icone: "✅", texto: "Seu negócio foi aprovado na verificação!", href: "/dashboard" })
-            } else if (usuario.status_verificacao === "rejeitado") {
-                notificacoes.push({ icone: "⚠️", texto: "A verificação do seu negócio foi recusada", href: "/perfil" })
-            }
         }
         for (const item of notificacoesConta.filter((item) => !item.lida)) {
             notificacoes.push({
@@ -133,10 +124,9 @@ export default function Navbar({
             { icone: "🏠", texto: "Início", href: "/" },
             { icone: "👤", texto: "Meu perfil", href: "/perfil" },
             { icone: "→", texto: "Meus agendamentos", href: "/meus-agendamentos" },
-            ...(usuario.tipo === "empreendedor" || usuario.tipo === "admin"
+            ...(usuario.tipo === "empreendedor"
                 ? [{ icone: "📊", texto: "Painel", href: "/dashboard" }, { icone: "📦", texto: "Meus produtos", href: "/produtos" }]
                 : []),
-            ...(usuario.tipo === "admin" ? [{ icone: "🛡️", texto: "Administração", href: "/admin" }] : []),
         ]
         : [
             { icone: "🏠", texto: "Início", href: "/" },
@@ -202,6 +192,8 @@ export default function Navbar({
                 {/* ÍCONES */}
                 <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
 
+                    {usuario && (
+                    <>
                     {/* MENSAGENS */}
                     <Link
                         href="/mensagens"
@@ -221,6 +213,7 @@ export default function Navbar({
                     <Link
                         href="/perfil#favoritos"
                         title="Meus Favoritos"
+                        aria-label="Abrir meus favoritos"
                         className="flex h-11 w-11 items-center justify-center rounded-2xl text-xl text-slate-700 transition hover:bg-cyan-50 hover:text-cyan-800 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-cyan-200"
                     >
                         ❤️
@@ -272,6 +265,9 @@ export default function Navbar({
                         )}
                     </div>
 
+                    </>
+                    )}
+
                     {/* TEMA */}
                     <button
                         type="button"
@@ -304,7 +300,7 @@ export default function Navbar({
                         <div className="flex items-center gap-2">
 
                             {/* PAINEL DO EMPREENDEDOR */}
-                            {(usuario.tipo === "empreendedor" || usuario.tipo === "admin") && (
+                            {usuario.tipo === "empreendedor" && (
                                 <Link
                                     href="/dashboard"
                                     title="Painel do empreendedor"

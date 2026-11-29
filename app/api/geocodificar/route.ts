@@ -16,6 +16,34 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Informe o endereço completo." }, { status: 400 })
     }
 
+    const chaveGoogle = process.env.GOOGLE_MAPS_API_KEY?.trim()
+    if (chaveGoogle) {
+      try {
+        const consultaGoogle = new URL("https://maps.googleapis.com/maps/api/geocode/json")
+        consultaGoogle.searchParams.set("address", partes)
+        consultaGoogle.searchParams.set("key", chaveGoogle)
+        consultaGoogle.searchParams.set("region", "br")
+
+        const respostaGoogle = await fetch(consultaGoogle, { cache: "no-store" })
+        if (respostaGoogle.ok) {
+          const dadosGoogle = await respostaGoogle.json()
+          const localGoogle = dadosGoogle.status === "OK" ? dadosGoogle.results?.[0] : null
+          const latitudeGoogle = Number(localGoogle?.geometry?.location?.lat)
+          const longitudeGoogle = Number(localGoogle?.geometry?.location?.lng)
+
+          if (Number.isFinite(latitudeGoogle) && Number.isFinite(longitudeGoogle)) {
+            return NextResponse.json({
+              latitude: latitudeGoogle,
+              longitude: longitudeGoogle,
+              endereco_encontrado: localGoogle.formatted_address,
+            })
+          }
+        }
+      } catch (error) {
+        console.error("ERRO NA GEOCODIFICAÇÃO GOOGLE:", error)
+      }
+    }
+
     const consulta = new URL("https://nominatim.openstreetmap.org/search")
     consulta.searchParams.set("format", "jsonv2")
     consulta.searchParams.set("limit", "1")

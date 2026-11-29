@@ -96,7 +96,7 @@ export default function CompletarCadastro() {
           </h1>
 
           <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">
-            Conclua seu cadastro de empreendedor. O CNPJ será enviado para verificação da nossa equipe.
+            Conclua seu cadastro de empreendedor informando o CNPJ da sua empresa.
           </p>
 
           <form onSubmit={concluir} className="mt-8 space-y-6">

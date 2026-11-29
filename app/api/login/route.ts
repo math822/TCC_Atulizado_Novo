@@ -9,12 +9,21 @@ export async function POST(req: Request) {
   try {
 
     const body = await req.json()
+    const email = String(body.email || "").trim().toLowerCase()
+    const senha = String(body.senha || "")
+
+    if (!email || !senha) {
+      return NextResponse.json(
+        { error: "Informe email e senha" },
+        { status: 400 }
+      )
+    }
 
     const usuario =
       await prisma.usuario.findUnique({
 
         where: {
-          email: body.email
+          email
         }
 
       })
@@ -22,22 +31,29 @@ export async function POST(req: Request) {
     if (!usuario) {
 
       return NextResponse.json(
-        { error: "Usuário não encontrado" },
-        { status: 404 }
+        { error: "Email ou senha incorretos" },
+        { status: 401 }
       )
 
     }
 
+    if (usuario.tipo !== "cliente" && usuario.tipo !== "empreendedor") {
+      return NextResponse.json(
+        { error: "Tipo de usuário não permitido" },
+        { status: 403 }
+      )
+    }
+
     const senhaCorreta =
       await bcrypt.compare(
-        body.senha,
+        senha,
         usuario.senha
       )
 
     if (!senhaCorreta) {
 
       return NextResponse.json(
-        { error: "Senha incorreta" },
+        { error: "Email ou senha incorretos" },
         { status: 401 }
       )
 

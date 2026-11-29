@@ -12,6 +12,8 @@ export default function ProdutosPage() {
   const [negocios, setNegocios] = useState<any[]>([])
   const [produtos, setProdutos] = useState<any[]>([])
   const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState(false)
+  const [erroNegocios, setErroNegocios] = useState(false)
 
   // Formulário de cadastro
   const [idNegocio, setIdNegocio] = useState("")
@@ -40,30 +42,39 @@ export default function ProdutosPage() {
   }, [])
 
   async function buscarNegocios(id_usuario: string) {
-    const resposta = await fetch("/api/meus-negocios", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id_usuario })
-    })
-
-    const dados = await resposta.json()
-
-    if (resposta.ok) {
+    try {
+      const resposta = await fetch("/api/meus-negocios", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id_usuario })
+      })
+      if (!resposta.ok) throw new Error("Falha ao carregar negócios")
+      const dados = await resposta.json()
+      if (!Array.isArray(dados)) throw new Error("Resposta inválida")
       setNegocios(dados)
       if (dados.length > 0) setIdNegocio(dados[0].id_negocio)
+    } catch (error) {
+      console.error("Erro ao carregar negócios", error)
+      setNegocios([])
+      setErroNegocios(true)
+    } finally {
+      await buscarProdutos(id_usuario)
     }
-
-    buscarProdutos(id_usuario)
   }
 
   async function buscarProdutos(id_usuario: string) {
     setCarregando(true)
+    setErro(false)
     try {
       const resposta = await fetch(`/api/produtos?id_usuario=${id_usuario}`)
+      if (!resposta.ok) throw new Error("Falha ao carregar produtos")
       const dados = await resposta.json()
-      setProdutos(resposta.ok && Array.isArray(dados) ? dados : [])
-    } catch {
+      if (!Array.isArray(dados)) throw new Error("Resposta inválida")
+      setProdutos(dados)
+    } catch (error) {
+      console.error("Erro ao carregar produtos", error)
       setProdutos([])
+      setErro(true)
     }
     setCarregando(false)
   }
@@ -157,7 +168,23 @@ export default function ProdutosPage() {
             </div>
           </div>
 
-          {negocios.length === 0 && !carregando ? (
+          {carregando ? (
+            <div role="status" className="p-10 text-center font-bold text-orange-600">Carregando produtos...</div>
+          ) : erroNegocios ? (
+            <div role="alert" className="p-10 text-center">
+              <h2 className="text-3xl font-black text-red-700 dark:text-red-300">Não foi possível carregar seus negócios</h2>
+              <p className="mt-3 text-slate-600 dark:text-slate-300">Verifique sua conexão e tente novamente.</p>
+              {usuario && (
+                <button
+                  type="button"
+                  onClick={() => buscarNegocios(usuario.id_usuario)}
+                  className="press mt-6 rounded-2xl bg-cyan-700 px-6 py-3 font-black text-white transition hover:bg-cyan-800"
+                >
+                  Tentar novamente
+                </button>
+              )}
+            </div>
+          ) : negocios.length === 0 ? (
             <div className="p-10 text-center">
               <h2 className="text-3xl font-black text-orange-600">
                 Você ainda não tem negócios cadastrados
@@ -298,7 +325,20 @@ export default function ProdutosPage() {
                 </div>
 
                 {carregando ? (
-                  <p className="py-10 text-center font-bold text-orange-600">Carregando produtos...</p>
+                  <p role="status" className="py-10 text-center font-bold text-orange-600">Carregando produtos...</p>
+                ) : erro ? (
+                  <div role="alert" className="rounded-3xl border border-red-200 bg-red-50 p-8 text-center dark:border-red-900 dark:bg-red-950/30">
+                    <p className="font-bold text-red-700 dark:text-red-300">Não foi possível carregar os produtos.</p>
+                    {usuario && (
+                      <button
+                        type="button"
+                        onClick={() => buscarProdutos(usuario.id_usuario)}
+                        className="mt-4 rounded-2xl bg-cyan-700 px-5 py-3 font-black text-white transition hover:bg-cyan-800"
+                      >
+                        Tentar novamente
+                      </button>
+                    )}
+                  </div>
                 ) : produtosFiltrados.length === 0 ? (
                   <div className="rounded-3xl border border-dashed border-cyan-900/20 p-10 text-center dark:border-cyan-300/20">
                     <p className="text-4xl">🛒</p>

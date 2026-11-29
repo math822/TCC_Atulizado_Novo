@@ -19,10 +19,9 @@ function dataLocalISO(data: Date) {
   return `${ano}-${mes}-${dia}`
 }
 
-function dataHoraMinimaLocal() {
-  const agora = new Date()
-  agora.setMinutes(agora.getMinutes() - agora.getTimezoneOffset())
-  return agora.toISOString().slice(0, 16)
+function dataHoraLocalISO(data: Date) {
+  data.setMinutes(data.getMinutes() - data.getTimezoneOffset())
+  return data.toISOString().slice(0, 16)
 }
 
 export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }: AgendarServicoProps) {
@@ -31,6 +30,7 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
   const [dataHora, setDataHora] = useState("")
   const [horarios, setHorarios] = useState<Horario[]>([])
   const [configurada, setConfigurada] = useState<boolean | null>(null)
+  const [carregandoConfiguracao, setCarregandoConfiguracao] = useState(true)
   const [carregandoHorarios, setCarregandoHorarios] = useState(false)
   const [erroHorarios, setErroHorarios] = useState("")
   const [observacoes, setObservacoes] = useState("")
@@ -41,11 +41,41 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
 
   const hoje = dataLocalISO(new Date())
   const limite = dataLocalISO(new Date(Date.now() + 90 * 24 * 60 * 60 * 1000))
+  const horarioMinimo = dataHoraLocalISO(new Date(Date.now() + 30 * 60 * 1000))
+  const horarioMaximo = dataHoraLocalISO(new Date(Date.now() + 90 * 24 * 60 * 60 * 1000))
 
   useEffect(() => {
-    if (!data) {
+    let ativo = true
+    setCarregandoConfiguracao(true)
+    setErroHorarios("")
+    setConfigurada(null)
+    setData("")
+    setDataHora("")
+    setHorarios([])
+
+    fetch(`/api/agendamentos/horarios?id_negocio=${encodeURIComponent(idNegocio)}`)
+      .then(async (resposta) => {
+        const dados = await resposta.json().catch(() => ({}))
+        if (!resposta.ok) throw new Error(dados.error || "Erro ao carregar opções de horário")
+        return dados
+      })
+      .then((dados) => {
+        if (ativo) setConfigurada(Boolean(dados.configurada))
+      })
+      .catch((error) => {
+        if (ativo) setErroHorarios(error instanceof Error ? error.message : "Erro ao carregar opções de horário")
+      })
+      .finally(() => {
+        if (ativo) setCarregandoConfiguracao(false)
+      })
+
+    return () => { ativo = false }
+  }, [idNegocio])
+
+  useEffect(() => {
+    if (configurada !== true || !data) {
       setHorarios([])
-      setConfigurada(null)
+      setCarregandoHorarios(false)
       return
     }
 
@@ -62,7 +92,6 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
       })
       .then((dados) => {
         if (!ativo) return
-        setConfigurada(Boolean(dados.configurada))
         setHorarios(Array.isArray(dados.horarios) ? dados.horarios : [])
       })
       .catch((error) => {
@@ -73,7 +102,7 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
       })
 
     return () => { ativo = false }
-  }, [data, idNegocio])
+  }, [configurada, data, idNegocio])
 
   async function enviarSolicitacao(evento: React.FormEvent<HTMLFormElement>) {
     evento.preventDefault()
@@ -87,7 +116,7 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           id_negocio: idNegocio,
-          data_hora: configurada ? dataHora : dataHora ? new Date(dataHora).toISOString() : "",
+          data_hora: configurada === false && dataHora ? new Date(dataHora).toISOString() : dataHora,
           servico,
           observacoes,
         }),
@@ -128,10 +157,12 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
     )
   }
 
+  const carregando = carregandoConfiguracao || carregandoHorarios
+
   return (
     <form onSubmit={enviarSolicitacao} className="future-card rounded-3xl p-6">
       <div className="flex items-start gap-3">
-        <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-orange-100 text-orange-700 dark:bg-orange-950/50 dark:text-orange-300">
+        <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-orange-100 text-orange-700 dark:bg-orange-950/30 dark:text-orange-300">
           <CalendarDays size={24} aria-hidden="true" />
         </span>
         <div>
@@ -152,7 +183,6 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
             list="servicos-disponiveis"
             required
             maxLength={120}
-            placeholder="Ex.: corte de cabelo, reparo ou sob medida"
             className="mt-2 min-h-12 w-full rounded-2xl border border-cyan-900/15 bg-white px-4 text-base text-slate-900 outline-none transition focus:border-cyan-600 dark:border-cyan-300/20 dark:bg-slate-900 dark:text-white"
           />
           <datalist id="servicos-disponiveis">
@@ -160,24 +190,31 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
           </datalist>
         </div>
 
-        <div>
-          <label htmlFor="data-agendamento" className="text-sm font-black">Dia do atendimento</label>
-          <input
-            id="data-agendamento"
-            type="date"
-            value={data}
-            onChange={(evento) => setData(evento.target.value)}
-            min={hoje}
-            max={limite}
-            required
-            className="mt-2 min-h-12 w-full rounded-2xl border border-cyan-900/15 bg-white px-4 text-base text-slate-900 outline-none transition focus:border-cyan-600 dark:border-cyan-300/20 dark:bg-slate-900 dark:text-white"
-          />
-        </div>
-
-        {carregandoHorarios && <p className="text-sm font-semibold text-slate-500">Carregando horários livres...</p>}
+        {carregandoConfiguracao && <p className="text-sm font-semibold text-slate-500">Carregando opções de horário...</p>}
         {erroHorarios && <p role="alert" className="text-sm font-semibold text-red-600">{erroHorarios}</p>}
 
-        {configurada && !carregandoHorarios && (
+        {configurada === true && (
+          <div>
+            <label htmlFor="data-agendamento" className="text-sm font-black">Dia do atendimento</label>
+            <input
+              id="data-agendamento"
+              type="date"
+              value={data}
+              onChange={(evento) => setData(evento.target.value)}
+              min={hoje}
+              max={limite}
+              required
+              className="mt-2 min-h-12 w-full rounded-2xl border border-cyan-900/15 bg-white px-4 text-base text-slate-900 outline-none transition focus:border-cyan-600 dark:border-cyan-300/20 dark:bg-slate-900 dark:text-white"
+            />
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Escolha o dia para ver os horários livres.</p>
+          </div>
+        )}
+
+        {configurada === true && data && carregandoHorarios && (
+          <p className="text-sm font-semibold text-slate-500">Carregando horários livres...</p>
+        )}
+
+        {configurada === true && data && !carregandoHorarios && (
           <div>
             <label htmlFor="horario-agendamento" className="text-sm font-black">Horário livre</label>
             {horarios.length ? (
@@ -197,15 +234,16 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
           </div>
         )}
 
-        {configurada === false && !carregandoHorarios && (
+        {configurada === false && (
           <div>
-            <label htmlFor="data-hora-agendamento" className="text-sm font-black">Horário desejado</label>
+            <label htmlFor="data-hora-agendamento" className="text-sm font-black">Data e horário desejados</label>
             <input
               id="data-hora-agendamento"
               type="datetime-local"
               value={dataHora}
               onChange={(evento) => setDataHora(evento.target.value)}
-              min={dataHoraMinimaLocal()}
+              min={horarioMinimo}
+              max={horarioMaximo}
               required
               className="mt-2 min-h-12 w-full rounded-2xl border border-cyan-900/15 bg-white px-4 text-base text-slate-900 outline-none focus:border-cyan-600 dark:border-cyan-300/20 dark:bg-slate-900 dark:text-white"
             />
@@ -240,7 +278,7 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
 
       <button
         type="submit"
-        disabled={enviando || carregandoHorarios || Boolean(erroHorarios) || (configurada === true && !horarios.length)}
+        disabled={enviando || carregando || configurada === null || Boolean(erroHorarios) || !dataHora || (configurada === true && !horarios.length)}
         className="press mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-orange-600 px-5 font-black text-white shadow-lg shadow-orange-600/20 transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
       >
         <Send size={18} aria-hidden="true" />
