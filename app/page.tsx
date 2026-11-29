@@ -21,6 +21,11 @@ export default function Home() {
   const [geoStatus, setGeoStatus] = useState<"ocioso" | "pedindo" | "ok" | "negado" | "erro">("ocioso")
 
   useEffect(() => {
+    const buscaInicial = new URLSearchParams(window.location.search).get("busca")
+    if (buscaInicial) setBusca(buscaInicial)
+  }, [])
+
+  useEffect(() => {
     const salva = localStorage.getItem("gd_cidade")
     if (salva) {
       setCidadeUsuario(salva)

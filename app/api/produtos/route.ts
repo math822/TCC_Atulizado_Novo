@@ -1,22 +1,19 @@
 import { NextResponse } from "next/server"
 import prisma from "../../lib/prisma"
-import { exigirDonoNegocio } from "../../lib/auth"
+import { exigirDonoNegocio, sessaoObrigatoria } from "../../lib/auth"
+import { validarUrlImagem } from "../../lib/imagem"
 
 export async function GET(req: Request) {
   try {
-    const { searchParams } = new URL(req.url)
-    const id_usuario = searchParams.get("id_usuario")
-
-    const where: any = {}
-
-    if (id_usuario) {
-      where.negocio = { id_usuario }
-    }
+    const sessao = await sessaoObrigatoria(null)
+    if (sessao instanceof NextResponse) return sessao
 
     const produtos = await prisma.produto.findMany({
-      where,
+      where: { negocio: { id_usuario: sessao.id_usuario } },
       include: {
-        negocio: true
+        negocio: {
+          select: { id_negocio: true, nome: true }
+        }
       },
       orderBy: {
         data_criacao: "desc"
@@ -50,13 +47,28 @@ export async function POST(req: Request) {
       return bloqueado
     }
 
+    const nome = String(body.nome || "").trim()
+    const preco = Number(body.preco)
+
+    if (!nome || !Number.isFinite(preco) || preco < 0) {
+      return NextResponse.json(
+        { error: "Informe um nome e um preço válido." },
+        { status: 400 }
+      )
+    }
+
+    const imagem = body.imagem ? validarUrlImagem(body.imagem) : null
+    if (body.imagem && !imagem) {
+      return NextResponse.json({ error: "Envie a imagem pelo upload da plataforma." }, { status: 400 })
+    }
+
     const produto = await prisma.produto.create({
       data: {
-        nome: body.nome,
-        descricao: body.descricao,
-        preco: Number(body.preco),
+        nome,
+        descricao: body.descricao || null,
+        preco,
         status: body.status || "disponivel",
-        imagem: body.imagem || null,
+        imagem,
         id_negocio: body.id_negocio
       }
     })

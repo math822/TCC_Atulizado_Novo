@@ -185,6 +185,7 @@ async function main() {
           descricao,
           telefone: proprietario.telefone,
           horario_funcionamento: "Segunda a sábado, das 9h às 19h",
+          agendamento_ativo: ["Beleza", "Informática", "Moda", "Serviços", "Artesanato"].includes(categoria.nome),
           status: "ativo",
           media_avaliacao: Number(media.toFixed(1)),
           id_usuario: proprietario.id_usuario,

@@ -137,6 +137,13 @@ export default function Dashboard() {
                 </Link>
 
                 <Link
+                  href="/dashboard/agendamentos"
+                  className="press rounded-2xl border-2 border-cyan-600/30 px-6 py-4 font-black text-cyan-700 transition hover:bg-cyan-50 dark:text-cyan-300 dark:hover:bg-slate-800"
+                >
+                  Agenda de atendimentos
+                </Link>
+
+                <Link
                   href="/"
                   className="press rounded-2xl border-2 border-cyan-900/10 px-6 py-4 font-black text-slate-800 transition hover:bg-slate-50 dark:border-cyan-300/10 dark:text-white dark:hover:bg-slate-800"
                 >
@@ -271,6 +278,15 @@ export default function Dashboard() {
                       >
                         Editar
                       </Link>
+
+                      {negocio.agendamento_ativo && (
+                        <Link
+                          href={`/dashboard/agendamentos?id_negocio=${negocio.id_negocio}`}
+                          className="press rounded-2xl bg-cyan-500/15 px-5 py-3 font-black text-cyan-700 transition hover:bg-cyan-500/25 dark:text-cyan-200"
+                        >
+                          Agenda
+                        </Link>
+                      )}
                     </div>
                   </div>
                 </div>

@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import Navbar from "../../components/Navbar"
 import Footer from "../../components/Footer"
+import { categoriaPermiteAgendamento } from "../lib/agendamento"
 
 // Helper: Aceitar APENAS números no input
 const apenasNumeros = (val: string) => val.replace(/\D/g, "")
@@ -32,16 +33,25 @@ export default function CadastrarNegocio() {
   const [descricao, setDescricao] = useState("")
   const [telefone, setTelefone] = useState("")
   const [horario, setHorario] = useState("")
+  const [chavePix, setChavePix] = useState("")
+  const [agendamentoAtivo, setAgendamentoAtivo] = useState(false)
   const [rua, setRua] = useState("")
   const [numero, setNumero] = useState("")
   const [bairro, setBairro] = useState("")
   const [cidade, setCidade] = useState("")
   const [estado, setEstado] = useState("")
   const [cep, setCep] = useState("")
-  const [imagem, setImagem] = useState<File | null>(null)
-  const [preview, setPreview] = useState("")
+  const [imagens, setImagens] = useState<File[]>([])
+  const [previews, setPreviews] = useState<string[]>([])
+  const [latitude, setLatitude] = useState<number | null>(null)
+  const [longitude, setLongitude] = useState<number | null>(null)
+  const [buscandoMapa, setBuscandoMapa] = useState(false)
+  const [mensagemMapa, setMensagemMapa] = useState("")
   const [mensagem, setMensagem] = useState("")
   const [carregando, setCarregando] = useState(false)
+
+  const categoriaSelecionada = categorias.find((categoria) => categoria.id_categoria === idCategoria)
+  const permiteAgendamento = categoriaPermiteAgendamento(categoriaSelecionada?.nome)
 
   // Estados e Cidades da API do IBGE
   const [estadosIBGE, setEstadosIBGE] = useState<{ sigla: string; nome: string }[]>([])
@@ -117,6 +127,27 @@ export default function CadastrarNegocio() {
     }
   }
 
+  async function localizarNoMapa() {
+    setBuscandoMapa(true)
+    setMensagemMapa("")
+    try {
+      const resposta = await fetch("/api/geocodificar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rua, numero, bairro, cidade, estado, cep })
+      })
+      const dados = await resposta.json()
+      if (!resposta.ok) throw new Error(dados.error || "Endereço não localizado")
+      setLatitude(dados.latitude)
+      setLongitude(dados.longitude)
+      setMensagemMapa("Localização confirmada no mapa.")
+    } catch (error) {
+      setMensagemMapa(error instanceof Error ? error.message : "Erro ao localizar endereço")
+    } finally {
+      setBuscandoMapa(false)
+    }
+  }
+
   async function cadastrarNegocio(e: React.FormEvent) {
     e.preventDefault()
     setCarregando(true)
@@ -128,22 +159,19 @@ export default function CadastrarNegocio() {
       return
     }
 
-    let urlImagem = ""
+    const urlsImagens: string[] = []
 
-    if (imagem) {
+    for (const arquivo of imagens) {
       const formData = new FormData()
-      formData.append("arquivo", imagem)
-
-      const upload = await fetch("/api/upload", {
-        method: "POST",
-        body: formData
-      })
-
+      formData.append("arquivo", arquivo)
+      const upload = await fetch("/api/upload", { method: "POST", body: formData })
       const uploadDados = await upload.json()
-
-      if (upload.ok) {
-        urlImagem = uploadDados.url
+      if (!upload.ok) {
+        setMensagem(uploadDados.error || "Erro ao enviar imagem")
+        setCarregando(false)
+        return
       }
+      urlsImagens.push(uploadDados.url)
     }
 
     const resposta = await fetch("/api/negocios", {
@@ -156,14 +184,18 @@ export default function CadastrarNegocio() {
         nome,
         descricao,
         telefone,
+        chave_pix: chavePix,
         horario_funcionamento: horario,
+        agendamento_ativo: agendamentoAtivo && permiteAgendamento,
         rua,
         numero,
         bairro,
         cidade,
         estado,
         cep,
-        imagem: urlImagem,
+        latitude,
+        longitude,
+        imagens: urlsImagens,
         id_categoria: idCategoria
       })
     })
@@ -176,15 +208,19 @@ export default function CadastrarNegocio() {
       setNome("")
       setDescricao("")
       setTelefone("")
+      setChavePix("")
       setHorario("")
+      setAgendamentoAtivo(false)
       setRua("")
       setNumero("")
       setBairro("")
       setCidade("")
       setEstado("")
       setCep("")
-      setImagem(null)
-      setPreview("")
+      setImagens([])
+      setPreviews([])
+      setLatitude(null)
+      setLongitude(null)
     } else {
       setMensagem(dados.error || "Erro ao cadastrar negócio.")
     }
@@ -227,31 +263,29 @@ export default function CadastrarNegocio() {
 
         <form onSubmit={cadastrarNegocio} className="p-10 space-y-6">
           <div>
-            <label className="font-bold text-gray-700 dark:text-gray-200" htmlFor="foto-principal-do-negocio">Foto principal do negócio</label>
+            <label className="font-bold text-gray-700 dark:text-gray-200" htmlFor="fotos-do-negocio">Fotos do negócio</label>
             <input
-              id="foto-principal-do-negocio"
+              id="fotos-do-negocio"
               type="file"
               accept="image/*"
+              multiple
               onChange={(e) => {
-                const arquivo = e.target.files?.[0]
-                if (arquivo) {
-                  setImagem(arquivo)
-                  setPreview(URL.createObjectURL(arquivo))
-                }
+                const arquivos = Array.from(e.target.files || []).slice(0, 10)
+                setImagens(arquivos)
+                setPreviews(arquivos.map((arquivo) => URL.createObjectURL(arquivo)))
               }}
               className="w-full mt-2 rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 min-h-12 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
             />
 
-            {preview && (
-              <div className="mt-4 overflow-hidden rounded-3xl border border-cyan-900/10 dark:border-cyan-300/10">
-                <img src={preview} alt="Preview" className="w-full h-72 object-cover" />
+            {previews.length > 0 && (
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                {previews.map((preview, indice) => (
+                  <div key={preview} className="overflow-hidden rounded-2xl border border-cyan-900/10 dark:border-cyan-300/10">
+                    <img src={preview} alt={`Preview ${indice + 1}`} className="aspect-[4/3] w-full object-cover" />
+                    <p className="bg-white p-2 text-center text-xs font-bold dark:bg-slate-900">{indice === 0 ? "Capa" : `Foto ${indice + 1}`}</p>
+                  </div>
+                ))}
               </div>
-            )}
-
-            {imagem && (
-              <p className="mt-2 text-sm text-orange-600 font-bold">
-                Imagem selecionada: {imagem.name}
-              </p>
             )}
           </div>
 
@@ -273,7 +307,12 @@ export default function CadastrarNegocio() {
               id="categoria-do-negocio"
               required
               value={idCategoria}
-              onChange={(e) => setIdCategoria(e.target.value)}
+              onChange={(e) => {
+                const novoId = e.target.value
+                setIdCategoria(novoId)
+                const novaCategoria = categorias.find((categoria) => categoria.id_categoria === novoId)
+                if (!categoriaPermiteAgendamento(novaCategoria?.nome)) setAgendamentoAtivo(false)
+              }}
               className="w-full mt-2 rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 min-h-12 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
             >
               <option value="">Selecione uma categoria</option>
@@ -284,6 +323,23 @@ export default function CadastrarNegocio() {
               ))}
             </select>
           </div>
+
+          {permiteAgendamento && (
+            <label className="flex cursor-pointer items-start gap-4 rounded-2xl border border-cyan-900/10 bg-cyan-50/60 p-5 dark:border-cyan-300/10 dark:bg-cyan-950/20">
+              <input
+                type="checkbox"
+                checked={agendamentoAtivo}
+                onChange={(e) => setAgendamentoAtivo(e.target.checked)}
+                className="mt-1 h-5 w-5 flex-shrink-0 accent-orange-600"
+              />
+              <span>
+                <span className="block font-black text-slate-900 dark:text-white">Atendimento com hora marcada</span>
+                <span className="mt-1 block text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  Permite que clientes solicitem horários para serviços, reparos, cortes, sob medidas e outros atendimentos.
+                </span>
+              </span>
+            </label>
+          )}
 
           <div>
             <label className="font-bold text-gray-700 dark:text-gray-200" htmlFor="descricao">Descrição</label>
@@ -308,6 +364,19 @@ export default function CadastrarNegocio() {
                 onChange={(e) => setTelefone(formatarTelefone(e.target.value))}
                 placeholder="(19) 99999-9999"
                 maxLength={15}
+                className="w-full mt-2 rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 min-h-12 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
+              />
+            </div>
+
+            <div>
+              <label className="font-bold text-gray-700 dark:text-gray-200" htmlFor="chave-pix">Chave Pix</label>
+              <input
+                id="chave-pix"
+                type="text"
+                value={chavePix}
+                onChange={(e) => setChavePix(e.target.value)}
+                placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória"
+                maxLength={120}
                 className="w-full mt-2 rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 min-h-12 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
               />
             </div>
@@ -425,6 +494,20 @@ export default function CadastrarNegocio() {
                 ))}
               </select>
             </div>
+          </div>
+
+          <div className="rounded-2xl border border-cyan-900/10 bg-cyan-50/60 p-5 dark:border-cyan-300/10 dark:bg-cyan-950/20">
+            <button
+              type="button"
+              onClick={localizarNoMapa}
+              disabled={buscandoMapa || !rua || !cidade}
+              className="press rounded-2xl bg-cyan-700 px-5 py-3 font-black text-white transition hover:bg-cyan-800 disabled:opacity-50"
+            >
+              {buscandoMapa ? "Localizando..." : "Localizar no mapa"}
+            </button>
+            <p className="mt-3 text-sm font-bold text-slate-600 dark:text-slate-300">
+              {mensagemMapa || (latitude && longitude ? `${latitude.toFixed(6)}, ${longitude.toFixed(6)}` : "Use o endereço para marcar a localização no mapa interativo.")}
+            </p>
           </div>
 
           <button

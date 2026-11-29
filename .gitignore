@@ -29,4 +29,9 @@ android/capacitor.build.gradle
 *.apk
 *.aab
 *.keystore
+*.jks
+*.pem
+*.key
+google-services.json
+*service-account*.json
 

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server"
 import prisma from "../../lib/prisma"
-import { sessaoObrigatoria } from "../../lib/auth"
+import { sessaoObrigatoria, opcoesCookieSessao } from "../../lib/auth"
+import { validarUrlImagem } from "../../lib/imagem"
+import { criarCookieSessao } from "../../lib/sessao"
 import bcrypt from "bcryptjs"
 
 export async function PUT(req: Request) {
@@ -48,6 +50,11 @@ export async function PUT(req: Request) {
       senhaHash = await bcrypt.hash(body.novaSenha, 10)
     }
 
+    const fotoPerfil = body.foto_perfil === undefined ? usuario.foto_perfil : validarUrlImagem(body.foto_perfil)
+    if (body.foto_perfil && !fotoPerfil) {
+      return NextResponse.json({ error: "Envie a foto pelo upload da plataforma." }, { status: 400 })
+    }
+
     const usuarioAtualizado = await prisma.usuario.update({
       where: {
         id_usuario: sessao.id_usuario
@@ -56,20 +63,26 @@ export async function PUT(req: Request) {
         nome: body.nome,
         email: body.email,
         senha: senhaHash,
-        foto_perfil: body.foto_perfil || usuario.foto_perfil
+        sessao_versao: body.senhaAtual || body.novaSenha ? { increment: 1 } : undefined,
+        foto_perfil: fotoPerfil
       }
     })
 
-    return NextResponse.json({
+    const usuarioSeguro = {
+      id_usuario: usuarioAtualizado.id_usuario,
+      nome: usuarioAtualizado.nome,
+      email: usuarioAtualizado.email,
+      tipo: usuarioAtualizado.tipo,
+      foto_perfil: usuarioAtualizado.foto_perfil,
+      sessao_versao: usuarioAtualizado.sessao_versao
+    }
+
+    const resposta = NextResponse.json({
       message: "Perfil atualizado com sucesso",
-      usuario: {
-        id_usuario: usuarioAtualizado.id_usuario,
-        nome: usuarioAtualizado.nome,
-        email: usuarioAtualizado.email,
-        tipo: usuarioAtualizado.tipo,
-        foto_perfil: usuarioAtualizado.foto_perfil
-      }
+      usuario: usuarioSeguro
     })
+    resposta.cookies.set("usuario", await criarCookieSessao(usuarioSeguro), opcoesCookieSessao())
+    return resposta
 
   } catch (error) {
     return NextResponse.json(

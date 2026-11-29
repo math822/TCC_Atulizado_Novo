@@ -19,11 +19,14 @@ model Usuario {
   status_verificacao StatusVerificacao @default(nao_solicitada)
   foto_perfil        String?
   data_cadastro      DateTime          @default(now())
+  sessao_versao      Int               @default(0)
 
-  negocios    Negocio[]
-  avaliacoes  Avaliacao[]
-  favoritos   Favorito[]
-  comentarios Comentario[]
+  negocios     Negocio[]
+  avaliacoes   Avaliacao[]
+  favoritos    Favorito[]
+  comentarios  Comentario[]
+  agendamentos Agendamento[]
+  notificacoes Notificacao[]
 
   conversas_como_cliente      Conversa[] @relation("cliente_conversas")
   conversas_como_empreendedor Conversa[] @relation("empreendedor_conversas")
@@ -35,7 +38,9 @@ model Negocio {
   nome                  String
   descricao             String?  @db.Text
   telefone              String?
+  chave_pix             String?
   horario_funcionamento String?  @db.Text
+  agendamento_ativo     Boolean  @default(false)
   status                String?
   data_criacao          DateTime @default(now())
   media_avaliacao       Decimal  @default(0.0) @db.Decimal(2, 1)
@@ -46,13 +51,15 @@ model Negocio {
   id_categoria String?
   categoria    Categoria? @relation(fields: [id_categoria], references: [id_categoria], onDelete: SetNull)
 
-  endereco    Endereco?
-  fotos       Foto[]
-  produtos    Produto[]
-  avaliacoes  Avaliacao[]
-  favoritos   Favorito[]
-  comentarios Comentario[]
-  conversas   Conversa[]
+  endereco         Endereco?
+  fotos            Foto[]
+  produtos         Produto[]
+  avaliacoes       Avaliacao[]
+  favoritos        Favorito[]
+  comentarios      Comentario[]
+  conversas        Conversa[]
+  agendamentos     Agendamento[]
+  disponibilidades DisponibilidadeAgendamento[]
 
   @@map("negocio")
 }
@@ -66,6 +73,8 @@ model Endereco {
   bairro      String?
   cidade      String?
   estado      String?
+  latitude    Float?
+  longitude   Float?
 
   id_negocio String  @unique
   negocio    Negocio @relation(fields: [id_negocio], references: [id_negocio], onDelete: Cascade)
@@ -86,9 +95,12 @@ model Categoria {
 model Foto {
   id_foto    String  @id @default(uuid())
   url        String
+  capa       Boolean @default(false)
+  ordem      Int     @default(0)
   id_negocio String
   negocio    Negocio @relation(fields: [id_negocio], references: [id_negocio], onDelete: Cascade)
 
+  @@index([id_negocio, ordem])
   @@map("foto")
 }
 
@@ -104,6 +116,7 @@ model Avaliacao {
   usuario Usuario @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade)
   negocio Negocio @relation(fields: [id_negocio], references: [id_negocio], onDelete: Cascade)
 
+  @@unique([id_usuario, id_negocio])
   @@map("avaliacao")
 }
 
@@ -172,6 +185,7 @@ model Conversa {
 model Mensagem {
   id_mensagem String   @id @default(uuid())
   texto       String   @db.Text
+  imagem_url  String?
   lida        Boolean  @default(false)
   data        DateTime @default(now())
 
@@ -183,6 +197,63 @@ model Mensagem {
 
   @@index([id_conversa, data])
   @@map("mensagem")
+}
+
+model Agendamento {
+  id_agendamento  String            @id @default(uuid())
+  id_negocio      String
+  id_cliente      String
+  data_hora       DateTime
+  duracao_minutos Int               @default(60)
+  servico         String
+  observacoes     String?           @db.Text
+  status          StatusAgendamento @default(pendente)
+  criado_em       DateTime          @default(now())
+  atualizado_em   DateTime          @updatedAt
+
+  negocio Negocio @relation(fields: [id_negocio], references: [id_negocio], onDelete: Cascade)
+  cliente Usuario @relation(fields: [id_cliente], references: [id_usuario], onDelete: Cascade)
+
+  @@index([id_negocio, data_hora])
+  @@index([id_cliente, data_hora])
+  @@map("agendamento")
+}
+
+model DisponibilidadeAgendamento {
+  id_disponibilidade String @id @default(uuid())
+  id_negocio         String
+  dia_semana         Int
+  hora_inicio        String
+  hora_fim           String
+
+  negocio Negocio @relation(fields: [id_negocio], references: [id_negocio], onDelete: Cascade)
+
+  @@unique([id_negocio, dia_semana, hora_inicio, hora_fim])
+  @@index([id_negocio, dia_semana])
+  @@map("disponibilidade_agendamento")
+}
+
+model Notificacao {
+  id_notificacao String   @id @default(uuid())
+  id_usuario     String
+  titulo         String
+  mensagem       String   @db.Text
+  link           String?
+  lida           Boolean  @default(false)
+  data           DateTime @default(now())
+
+  usuario Usuario @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade)
+
+  @@index([id_usuario, lida, data])
+  @@map("notificacao")
+}
+
+enum StatusAgendamento {
+  pendente
+  confirmado
+  recusado
+  cancelado
+  concluido
 }
 
 enum TipoUsuario {

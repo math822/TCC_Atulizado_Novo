@@ -5,6 +5,7 @@ import { Toaster } from "react-hot-toast"
 import { Providers } from "./providers"
 import SiteEffects from "../components/SiteEffects"
 import Confirmar from "../components/Confirmar"
+import CookieBanner from "../components/CookieBanner"
 
 const inter = Inter({
   subsets: ["latin"],
@@ -36,6 +37,7 @@ export default function RootLayout({
           <SiteEffects />
           {children}
 
+          <CookieBanner />
           <Confirmar />
 
           <Toaster

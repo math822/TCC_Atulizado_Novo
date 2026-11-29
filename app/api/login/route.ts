@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import prisma from "../../lib/prisma"
 import { opcoesCookieSessao } from "../../lib/auth"
+import { criarCookieSessao } from "../../lib/sessao"
 import bcrypt from "bcryptjs"
 
 export async function POST(req: Request) {
@@ -51,7 +52,8 @@ export async function POST(req: Request) {
         id_usuario: usuario.id_usuario,
         nome: usuario.nome,
         email: usuario.email,
-        tipo: usuario.tipo
+        tipo: usuario.tipo,
+        sessao_versao: usuario.sessao_versao
 
       }
 
@@ -59,13 +61,12 @@ export async function POST(req: Request) {
 
     resposta.cookies.set(
       "usuario",
-      JSON.stringify({
-
+      await criarCookieSessao({
         id_usuario: usuario.id_usuario,
         nome: usuario.nome,
         email: usuario.email,
-        tipo: usuario.tipo
-
+        tipo: usuario.tipo,
+        sessao_versao: usuario.sessao_versao
       }),
 
       opcoesCookieSessao()

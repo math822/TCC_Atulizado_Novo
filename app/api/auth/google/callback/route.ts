@@ -3,6 +3,7 @@ import crypto from "crypto"
 import bcrypt from "bcryptjs"
 import prisma from "../../../../lib/prisma"
 import { opcoesCookieSessao } from "../../../../lib/auth"
+import { criarCookieSessao } from "../../../../lib/sessao"
 
 export async function GET(req: Request) {
   try {
@@ -325,7 +326,10 @@ export async function GET(req: Request) {
         usuario.status_verificacao,
 
       foto_perfil:
-        usuario.foto_perfil
+        usuario.foto_perfil,
+
+      sessao_versao:
+        usuario.sessao_versao
     }
 
     // =====================================================
@@ -368,7 +372,7 @@ export async function GET(req: Request) {
 
     resposta.cookies.set(
       "usuario",
-      JSON.stringify(usuarioSeguro),
+      await criarCookieSessao(usuarioSeguro),
       opcoesCookieSessao()
     )
 

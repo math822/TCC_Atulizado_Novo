@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import prisma from "../../../lib/prisma"
-import { exigirDonoNegocio } from "../../../lib/auth"
+import { exigirDonoNegocio, lerSessao } from "../../../lib/auth"
+import { validarUrlImagem } from "../../../lib/imagem"
 
 export async function GET(
   req: Request,
@@ -12,7 +13,8 @@ export async function GET(
     const produto = await prisma.produto.findUnique({
       where: {
         id_produto: id
-      }
+      },
+      include: { negocio: { select: { id_usuario: true } } }
     })
 
     if (!produto) {
@@ -22,7 +24,16 @@ export async function GET(
       )
     }
 
-    return NextResponse.json(produto)
+    const oculto = ["indisponivel", "pausado", "inativo"].includes(produto.status || "")
+    if (oculto) {
+      const sessao = await lerSessao()
+      if (sessao?.id_usuario !== produto.negocio.id_usuario && sessao?.tipo !== "admin") {
+        return NextResponse.json({ error: "Produto não encontrado" }, { status: 404 })
+      }
+    }
+
+    const { negocio: _negocio, ...produtoPublico } = produto
+    return NextResponse.json(produtoPublico)
 
   } catch (error) {
     return NextResponse.json(
@@ -57,6 +68,20 @@ export async function PUT(
     }
 
     const body = await req.json()
+    const nome = String(body.nome || "").trim()
+    const preco = Number(body.preco)
+
+    if (!nome || !Number.isFinite(preco) || preco < 0) {
+      return NextResponse.json(
+        { error: "Informe um nome e um preço válido." },
+        { status: 400 }
+      )
+    }
+
+    const imagem = body.imagem === undefined ? produto.imagem : validarUrlImagem(body.imagem)
+    if (body.imagem && !imagem) {
+      return NextResponse.json({ error: "Envie a imagem pelo upload da plataforma." }, { status: 400 })
+    }
 
     const atualizado = await prisma.produto.update({
       where: {
@@ -64,11 +89,11 @@ export async function PUT(
       },
 
       data: {
-        nome: body.nome,
+        nome,
         descricao: body.descricao,
-        preco: Number(body.preco),
+        preco,
         status: body.status,
-        imagem: body.imagem ?? produto.imagem
+        imagem,
       }
     })
 

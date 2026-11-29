@@ -48,7 +48,7 @@ export default function TermosPage() {
           <section>
             <h2 className="text-2xl font-black">4. Conteúdo dos usuários</h2>
             <p className="mt-4 leading-relaxed text-slate-600 dark:text-slate-300">
-              Avaliações, comentários, mensagens, imagens e demais conteúdos enviados
+              Avaliações, comentários, imagens e demais conteúdos enviados
               pelos usuários devem respeitar as regras de utilização da
               plataforma e não devem conter conteúdo ilegal ou inadequado.
             </p>

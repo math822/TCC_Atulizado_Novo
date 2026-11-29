@@ -1,6 +1,7 @@
 import { cookies } from "next/headers"
 import { NextResponse } from "next/server"
 import prisma from "./prisma"
+import { lerCookieSessao } from "./sessao"
 
 export interface Sessao {
   id_usuario: string
@@ -10,6 +11,7 @@ export interface Sessao {
   cnpj?: string | null
   status_verificacao?: string
   foto_perfil?: string | null
+  sessao_versao?: number
 }
 
 export function validarCNPJ(cnpj: string): boolean {
@@ -52,17 +54,16 @@ export function opcoesCookieSessao() {
 
 export async function lerSessao(): Promise<Sessao | null> {
   const store = await cookies()
-  const raw = store.get("usuario")?.value
+  const dados = await lerCookieSessao(store.get("usuario")?.value)
+  if (!dados?.id_usuario) return null
 
-  if (!raw) return null
+  const usuario = await prisma.usuario.findUnique({
+    where: { id_usuario: String(dados.id_usuario) },
+    select: { sessao_versao: true, tipo: true },
+  })
+  if (!usuario || Number(dados.sessao_versao ?? 0) !== usuario.sessao_versao) return null
 
-  try {
-    const dados = JSON.parse(raw)
-    if (dados?.id_usuario) return dados as Sessao
-    return null
-  } catch {
-    return null
-  }
+  return { ...dados, tipo: usuario.tipo } as unknown as Sessao
 }
 
 // Identidade de quem chama a API: vem do cookie de sessão, nunca do corpo da request.

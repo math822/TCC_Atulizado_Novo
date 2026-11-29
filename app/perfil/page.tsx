@@ -133,7 +133,8 @@ export default function PerfilPage() {
     }
 
     // Função de Logout
-    function sairDaConta() {
+    async function sairDaConta() {
+        await fetch("/api/auth/logout", { method: "POST" })
         localStorage.removeItem("usuario")
         toast.success("Sessão encerrada!")
         window.location.href = "/login"
@@ -221,6 +222,24 @@ export default function PerfilPage() {
                                             className="press rounded-2xl bg-white/15 px-6 py-4 font-black transition hover:bg-white/25"
                                         >
                                             Dashboard
+                                        </Link>
+                                    )}
+
+                                    {usuario.tipo === "cliente" && (
+                                        <Link
+                                            href="/meus-agendamentos"
+                                            className="press rounded-2xl bg-white/15 px-6 py-4 font-black transition hover:bg-white/25"
+                                        >
+                                            Meus agendamentos
+                                        </Link>
+                                    )}
+
+                                    {usuario.tipo === "empreendedor" && (
+                                        <Link
+                                            href="/dashboard/agendamentos"
+                                            className="press rounded-2xl bg-white/15 px-6 py-4 font-black transition hover:bg-white/25"
+                                        >
+                                            Agenda de atendimentos
                                         </Link>
                                     )}
 

@@ -1,21 +1,16 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
+import { lerCookieSessao } from "./app/lib/sessao"
+
 interface Sessao {
   id_usuario?: string
   tipo?: string
 }
 
-function lerSessao(request: NextRequest): Sessao | null {
+async function lerSessao(request: NextRequest): Promise<Sessao | null> {
   const cookie = request.cookies.get("usuario")
-
-  if (!cookie?.value) return null
-
-  try {
-    return JSON.parse(cookie.value)
-  } catch {
-    return null
-  }
+  return (await lerCookieSessao(cookie?.value)) as Sessao | null
 }
 
 // Rotas que pertencem à área do empreendedor (também liberadas para admin)
@@ -31,14 +26,15 @@ const rotasEmpreendedor = [
 // Rotas que qualquer conta logada pode acessar
 const rotasLogados = [
   "/mensagens",
-  "/perfil"
+  "/perfil",
+  "/meus-agendamentos"
 ]
 
 const rotaAdmin = "/admin"
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
-  const sessao = lerSessao(request)
+  const sessao = await lerSessao(request)
   const logado = Boolean(sessao?.id_usuario)
   const tipo = sessao?.tipo
 
@@ -86,6 +82,7 @@ export const config = {
     "/completar-cadastro/:path*",
     "/mensagens/:path*",
     "/perfil/:path*",
+    "/meus-agendamentos/:path*",
     "/admin/:path*"
   ]
 }

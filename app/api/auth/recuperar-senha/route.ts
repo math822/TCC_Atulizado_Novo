@@ -43,12 +43,17 @@ export async function POST(req: Request) {
 
     await prisma.usuario.update({
       where: { id_usuario: usuario.id_usuario },
-      data: { senha: await bcrypt.hash(novaSenha, 10) }
+      data: {
+        senha: await bcrypt.hash(novaSenha, 10),
+        sessao_versao: { increment: 1 }
+      }
     })
 
-    return NextResponse.json({
+    const resposta = NextResponse.json({
       message: "Senha redefinida. Faça login com a nova senha."
     })
+    resposta.cookies.set("usuario", "", { path: "/", maxAge: 0 })
+    return resposta
   } catch (error) {
     console.log("ERRO RECUPERAR SENHA:", error)
 

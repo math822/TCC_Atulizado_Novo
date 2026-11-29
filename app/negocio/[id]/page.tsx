@@ -5,7 +5,11 @@ import { useEffect, useState, use } from "react"
 import toast from "react-hot-toast"
 import Navbar from "../../../components/Navbar"
 import Footer from "../../../components/Footer"
+import AgendarServico from "../../../components/AgendarServico"
+import { categoriaPermiteAgendamento } from "../../lib/agendamento"
 import { moedaBR } from "../../lib/formatar"
+import MapaNegocio from "../../../components/MapaNegocio"
+import PixCopiar from "../../../components/PixCopiar"
 
 export default function NegocioPage({
   params
@@ -19,9 +23,16 @@ export default function NegocioPage({
   const [usuario, setUsuario] = useState<any>(null)
   const [abrindoChat, setAbrindoChat] = useState(false)
   const [favorito, setFavorito] = useState(false)
+  const [fotoSelecionada, setFotoSelecionada] = useState<string | null>(null)
 
   const [nota, setNota] = useState(5)
   const [comentario, setComentario] = useState("")
+  const aceitaAgendamento = Boolean(
+    negocio?.agendamento_ativo && categoriaPermiteAgendamento(negocio?.categoria?.nome)
+  )
+  const fotoAtual = fotoSelecionada
+    ? negocio?.fotos?.find((foto: any) => foto.id_foto === fotoSelecionada)
+    : negocio?.fotos?.[0]
 
   useEffect(() => {
     buscarNegocio()
@@ -201,9 +212,9 @@ export default function NegocioPage({
 
           <div className="grid items-center gap-8 lg:grid-cols-[360px_1fr] lg:gap-12">
             <div className="future-surface overflow-hidden rounded-[34px] p-2">
-              {negocio.fotos?.length > 0 ? (
+              {fotoAtual ? (
                 <img
-                  src={negocio.fotos[0].url}
+                  src={fotoAtual.url}
                   alt={negocio.nome}
                   onError={(event) => {
                     event.currentTarget.onerror = null
@@ -216,10 +227,32 @@ export default function NegocioPage({
                   🏪
                 </div>
               )}
+
+              {negocio.fotos?.length > 1 && (
+                <div className="mt-2 grid grid-cols-4 gap-2">
+                  {negocio.fotos.map((foto: any) => (
+                    <button
+                      key={foto.id_foto}
+                      type="button"
+                      onClick={() => setFotoSelecionada(foto.id_foto)}
+                      aria-label={`Ver foto ${foto.ordem + 1}`}
+                      aria-pressed={fotoAtual?.id_foto === foto.id_foto}
+                      className={`overflow-hidden rounded-xl border-2 ${fotoAtual?.id_foto === foto.id_foto ? "border-orange-600" : "border-transparent"}`}
+                    >
+                      <img src={foto.url} alt="" className="aspect-square w-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div>
               <span className="section-label">● {negocio.status || "ativo"}</span>
+              {negocio.usuario?.status_verificacao === "aprovado" && (
+                <span className="ml-3 inline-flex rounded-full bg-green-100 px-4 py-2 text-sm font-black text-green-800 dark:bg-green-950 dark:text-green-200">
+                  ✓ Negócio verificado
+                </span>
+              )}
               <h1 className="mt-5 break-words text-4xl font-black leading-tight tracking-tight sm:text-5xl lg:text-6xl">
                 {negocio.nome}
               </h1>
@@ -228,8 +261,12 @@ export default function NegocioPage({
               </p>
 
               <div className="mt-7 flex flex-wrap gap-3">
+                {aceitaAgendamento && (
+                  <div className="future-surface rounded-2xl px-5 py-3 font-bold">
+                    Agendamentos disponíveis
+                  </div>
+                )}
                 <div className="future-surface rounded-2xl px-5 py-3 font-bold">⭐ {negocio.media_avaliacao || "0.0"}</div>
-                <div className="future-surface rounded-2xl px-5 py-3 font-bold">📞 {negocio.telefone || "Não informado"}</div>
                 <div className="future-surface rounded-2xl px-5 py-3 font-bold">🕒 {negocio.horario_funcionamento || "Horário não informado"}</div>
               </div>
 
@@ -245,12 +282,20 @@ export default function NegocioPage({
                 </button>
 
                 {usuario?.id_usuario === negocio.id_usuario && (
-                  <Link
-                    href={`/editar-negocio/${negocio.id_negocio}`}
-                    className="press inline-flex min-h-12 items-center rounded-2xl border-2 border-cyan-600/40 px-6 font-black text-cyan-700 transition hover:bg-cyan-50 dark:text-cyan-200 dark:hover:bg-slate-800"
-                  >
-                    ✏️ Editar negócio
-                  </Link>
+                  <>
+                    <Link
+                      href={`/editar-negocio/${negocio.id_negocio}`}
+                      className="press inline-flex min-h-12 items-center rounded-2xl border-2 border-cyan-600/40 px-6 font-black text-cyan-700 transition hover:bg-cyan-50 dark:text-cyan-200 dark:hover:bg-slate-800"
+                    >
+                      ✏️ Editar negócio
+                    </Link>
+                    <Link
+                      href={`/dashboard/agendamentos?id_negocio=${negocio.id_negocio}`}
+                      className="press inline-flex min-h-12 items-center rounded-2xl border-2 border-cyan-600/40 px-6 font-black text-cyan-700 transition hover:bg-cyan-50 dark:text-cyan-200 dark:hover:bg-slate-800"
+                    >
+                      Ver agenda
+                    </Link>
+                  </>
                 )}
 
                 {usuario?.id_usuario !== negocio.id_usuario && (
@@ -263,13 +308,6 @@ export default function NegocioPage({
                     {abrindoChat ? "Abrindo chat..." : "💬 Falar com o vendedor"}
                   </button>
                 )}
-
-                <a
-                  href={`tel:${negocio.telefone || ""}`}
-                  className="press inline-flex min-h-12 items-center rounded-2xl bg-orange-600 px-6 font-black text-white shadow-lg shadow-orange-600/20 transition hover:bg-orange-700"
-                >
-                  📞 Contatar
-                </a>
               </div>
             </div>
           </div>
@@ -346,6 +384,22 @@ export default function NegocioPage({
               </div>
             </div>
 
+            {aceitaAgendamento && usuario?.id_usuario !== negocio.id_usuario && (
+              <div className="future-card rounded-3xl p-6 sm:p-8">
+                <h2 className="text-4xl font-black text-orange-600 mb-3">
+                  Agende um horário
+                </h2>
+                <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
+                  Escolha o serviço e o horário desejado. O empreendedor receberá sua solicitação e poderá confirmar ou recusar.
+                </p>
+                <AgendarServico
+                  idNegocio={negocio.id_negocio}
+                  nomeNegocio={negocio.nome}
+                  servicos={negocio.produtos.map((produto: any) => produto.nome)}
+                />
+              </div>
+            )}
+
           </div>
 
           <div className="space-y-8">
@@ -358,11 +412,11 @@ export default function NegocioPage({
               <div className="space-y-5">
                 <div>
                   <p className="text-gray-400 font-bold">
-                    Telefone
+                    Contato
                   </p>
 
                   <p className="text-xl font-black text-gray-800 dark:text-white mt-1">
-                    {negocio.telefone || "Não informado"}
+                    Use o chat da plataforma para falar com o vendedor.
                   </p>
                 </div>
 
@@ -394,11 +448,26 @@ export default function NegocioPage({
               </div>
             </div>
 
+            {negocio.endereco && (
+              <div className="future-card rounded-3xl p-6 sm:p-8">
+                <h2 className="mb-6 text-3xl font-black text-orange-600">Localização no mapa</h2>
+                <MapaNegocio
+                  nome={negocio.nome}
+                  latitude={negocio.endereco.latitude}
+                  longitude={negocio.endereco.longitude}
+                  endereco={`${negocio.endereco.rua || ""}, ${negocio.endereco.numero || ""} - ${negocio.endereco.bairro || ""}, ${negocio.endereco.cidade || ""}`}
+                />
+              </div>
+            )}
+
+            {negocio.chave_pix && <PixCopiar chave={negocio.chave_pix} />}
+
             <div className="future-card rounded-3xl p-6 sm:p-8">
               <h2 className="text-3xl font-black text-orange-600 mb-6">
                 Avaliações
               </h2>
 
+              {usuario?.id_usuario !== negocio.id_usuario && (
               <form onSubmit={enviarAvaliacao} className="space-y-5 mb-10">
                 <div>
                   <label className="font-bold text-gray-700 dark:text-white" htmlFor="nota">
@@ -436,6 +505,7 @@ export default function NegocioPage({
                   Enviar avaliação
                 </button>
               </form>
+              )}
 
               {negocio.avaliacoes.length === 0 && (
                 <p className="text-gray-500 dark:text-gray-300">

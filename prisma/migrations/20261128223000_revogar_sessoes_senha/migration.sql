@@ -1,0 +1,1 @@
+ALTER TABLE "Usuario" ADD COLUMN "sessao_versao" INTEGER NOT NULL DEFAULT 0;

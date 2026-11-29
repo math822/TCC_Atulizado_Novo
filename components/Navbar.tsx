@@ -10,6 +10,14 @@ interface NavbarProps {
     setBusca?: (valor: string) => void
 }
 
+type NotificacaoConta = {
+    id_notificacao: string
+    titulo: string
+    mensagem: string
+    link: string | null
+    lida: boolean
+}
+
 export default function Navbar({
     busca = "",
     setBusca
@@ -17,6 +25,7 @@ export default function Navbar({
 
     const [usuario, setUsuario] = useState<any>(null)
     const [naoLidas, setNaoLidas] = useState(0)
+    const [notificacoesConta, setNotificacoesConta] = useState<NotificacaoConta[]>([])
     const [notifAberto, setNotifAberto] = useState(false)
     const notifRef = useRef<HTMLDivElement>(null)
 
@@ -48,16 +57,30 @@ export default function Navbar({
     useEffect(() => {
         if (!usuario?.id_usuario) {
             setNaoLidas(0)
+            setNotificacoesConta([])
             return
         }
-        fetch(`/api/chat/conversas?id_usuario=${usuario.id_usuario}`)
-            .then((r) => (r.ok ? r.json() : []))
-            .then((dados) => {
-                if (Array.isArray(dados)) {
-                    setNaoLidas(dados.reduce((s: number, c: any) => s + (c.nao_lidas || 0), 0))
-                }
-            })
-            .catch(() => {})
+
+        async function carregarNovidades() {
+            await Promise.all([
+                fetch(`/api/chat/conversas?id_usuario=${usuario.id_usuario}`)
+                    .then((r) => (r.ok ? r.json() : []))
+                    .then((dados) => {
+                        if (Array.isArray(dados)) {
+                            setNaoLidas(dados.reduce((s: number, c: any) => s + (c.nao_lidas || 0), 0))
+                        }
+                    })
+                    .catch(() => {}),
+                fetch("/api/notificacoes")
+                    .then((r) => (r.ok ? r.json() : {}))
+                    .then((dados: { notificacoes?: NotificacaoConta[] }) => setNotificacoesConta(dados.notificacoes || []))
+                    .catch(() => {})
+            ])
+        }
+
+        carregarNovidades()
+        const intervalo = window.setInterval(carregarNovidades, 60000)
+        return () => window.clearInterval(intervalo)
     }, [usuario])
 
     // Fecha os painéis abertos ao clicar fora deles
@@ -75,7 +98,7 @@ export default function Navbar({
     }, [])
 
     // Monta a lista de notificações ativas (mensagens + verificação)
-    const notificacoes: { icone: string; texto: string; href: string }[] = []
+    const notificacoes: { id?: string; icone: string; texto: string; href: string }[] = []
     if (usuario) {
         if (naoLidas > 0) {
             notificacoes.push({
@@ -93,6 +116,14 @@ export default function Navbar({
                 notificacoes.push({ icone: "⚠️", texto: "A verificação do seu negócio foi recusada", href: "/perfil" })
             }
         }
+        for (const item of notificacoesConta.filter((item) => !item.lida)) {
+            notificacoes.push({
+                id: item.id_notificacao,
+                icone: "📅",
+                texto: `${item.titulo}: ${item.mensagem}`,
+                href: item.link || "/perfil"
+            })
+        }
     }
     const temNotificacao = notificacoes.length > 0
 
@@ -101,6 +132,7 @@ export default function Navbar({
         ? [
             { icone: "🏠", texto: "Início", href: "/" },
             { icone: "👤", texto: "Meu perfil", href: "/perfil" },
+            { icone: "→", texto: "Meus agendamentos", href: "/meus-agendamentos" },
             ...(usuario.tipo === "empreendedor" || usuario.tipo === "admin"
                 ? [{ icone: "📊", texto: "Painel", href: "/dashboard" }, { icone: "📦", texto: "Meus produtos", href: "/produtos" }]
                 : []),
@@ -112,13 +144,24 @@ export default function Navbar({
             { icone: "📝", texto: "Criar conta", href: "/cadastro" },
         ]
 
+    async function marcarNotificacao(id?: string) {
+        if (!id) return
+        await fetch("/api/notificacoes", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id_notificacao: id })
+        })
+        setNotificacoesConta((atuais) => atuais.map((item) => item.id_notificacao === id ? { ...item, lida: true } : item))
+    }
+
     // Alterna o tema usando o next-themes
     function alternarTema() {
         setTheme(temaEscuro ? "light" : "dark")
     }
 
     // Sair da conta
-    function sair() {
+    async function sair() {
+        await fetch("/api/auth/logout", { method: "POST" })
         localStorage.removeItem("usuario")
         setUsuario(null)
         window.location.href = "/"
@@ -212,10 +255,10 @@ export default function Navbar({
                                 ) : (
                                     <ul className="py-1">
                                         {notificacoes.map((n, i) => (
-                                            <li key={i}>
+                                            <li key={n.id || i}>
                                                 <Link
                                                     href={n.href}
-                                                    onClick={() => setNotifAberto(false)}
+                                                    onClick={() => { setNotifAberto(false); marcarNotificacao(n.id) }}
                                                     className="flex items-start gap-3 px-4 py-2.5 text-sm transition hover:bg-orange-50 dark:hover:bg-slate-800"
                                                 >
                                                     <span aria-hidden="true" className="text-lg leading-none">{n.icone}</span>

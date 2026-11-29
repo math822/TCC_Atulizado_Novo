@@ -15,7 +15,11 @@ export async function GET(req: Request) {
         where: {
           OR: [
             { nome: { contains: q, mode: "insensitive" } },
-            { descricao: { contains: q, mode: "insensitive" } }
+            { descricao: { contains: q, mode: "insensitive" } },
+            { endereco: { bairro: { contains: q, mode: "insensitive" } } },
+            { endereco: { cidade: { contains: q, mode: "insensitive" } } },
+            { categoria: { nome: { contains: q, mode: "insensitive" } } },
+            { produtos: { some: { nome: { contains: q, mode: "insensitive" } } } }
           ]
         },
         select: {

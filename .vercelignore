@@ -1,0 +1,8 @@
+HANDOFF.md
+.env
+.env.*
+*.jks
+*.pem
+*.key
+google-services.json
+*service-account*.json

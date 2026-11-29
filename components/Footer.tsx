@@ -36,6 +36,7 @@ export default function Footer() {
         ["Entrar", "/login"],
         ["Criar conta", "/cadastro"],
         ["Meu perfil", "/perfil"],
+        ["Meus agendamentos", "/meus-agendamentos"],
       ],
     },
     {
@@ -131,8 +132,16 @@ export default function Footer() {
           </div>
           )}
 
-          <div className="flex flex-col gap-3 border-t border-white/10 pt-7 text-base text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 border-t border-white/10 pt-7 text-base text-slate-400 lg:flex-row lg:items-center lg:justify-between">
             <p>© 2026 Lá da Vendinha.</p>
+            <nav aria-label="Links legais" className="flex flex-wrap gap-x-6 gap-y-3">
+              <Link href="/politica-privacidade" className="link-underline inline-flex min-h-10 items-center transition hover:text-cyan-200">
+                Política de Privacidade
+              </Link>
+              <Link href="/termos" className="link-underline inline-flex min-h-10 items-center transition hover:text-cyan-200">
+                Termos de Uso
+              </Link>
+            </nav>
             <p>Projeto educacional desenvolvido no SENAI.</p>
           </div>
         </div>

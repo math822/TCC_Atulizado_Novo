@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server"
 import prisma from "../../../../lib/prisma"
 import { sessaoObrigatoria } from "../../../../lib/auth"
+import { validarUrlImagem } from "../../../../lib/imagem"
+
+const TAMANHO_MAX_TEXTO = 2000
 
 async function carregarConversa(id_conversa: string, id_usuario: string) {
   const conversa = await prisma.conversa.findUnique({
@@ -44,13 +47,14 @@ export async function GET(
       select: {
         id_mensagem: true,
         texto: true,
+        imagem_url: true,
         data: true,
         lida: true,
         id_remetente: true
       }
     })
 
-    // Marca como lidas as mensagens recebidas
+    // Marca como lidas apenas as mensagens recebidas nesta conversa.
     await prisma.mensagem.updateMany({
       where: { id_conversa: id, id_remetente: { not: id_usuario }, lida: false },
       data: { lida: true }
@@ -64,7 +68,10 @@ export async function GET(
       assunto: conversa.assunto,
       negocio: conversa.negocio,
       outro,
-      mensagens
+      mensagens: mensagens.map((mensagem) => ({
+        ...mensagem,
+        lida: mensagem.id_remetente === id_usuario ? mensagem.lida : true
+      }))
     })
   } catch (error) {
     return NextResponse.json({ error: "Erro ao carregar conversa" }, { status: 500 })
@@ -84,13 +91,23 @@ export async function POST(
     if (sessao instanceof NextResponse) return sessao
     const id_usuario = sessao.id_usuario
 
-    const texto = (body.texto || "").toString().trim()
+    const texto = typeof body.texto === "string" ? body.texto.trim() : ""
+    const imagemInformada =
+      body.imagem_url !== undefined && body.imagem_url !== null && body.imagem_url !== ""
+    const imagem_url = imagemInformada ? validarUrlImagem(body.imagem_url) : null
 
-    if (!texto) {
-      return NextResponse.json({ error: "Mensagem vazia" }, { status: 400 })
+    if (imagemInformada && !imagem_url) {
+      return NextResponse.json(
+        { error: "Imagem inválida. Envie uma imagem pelo upload da plataforma." },
+        { status: 400 }
+      )
     }
 
-    if (texto.length > 2000) {
+    if (!texto && !imagem_url) {
+      return NextResponse.json({ error: "Envie uma mensagem ou uma imagem" }, { status: 400 })
+    }
+
+    if (texto.length > TAMANHO_MAX_TEXTO) {
       return NextResponse.json({ error: "Mensagem longa demais" }, { status: 400 })
     }
 
@@ -103,9 +120,23 @@ export async function POST(
       data: {
         id_conversa: id,
         id_remetente: id_usuario,
-        texto
+        texto,
+        imagem_url
       },
-      select: { id_mensagem: true, texto: true, data: true, id_remetente: true }
+      select: {
+        id_mensagem: true,
+        texto: true,
+        imagem_url: true,
+        data: true,
+        lida: true,
+        id_remetente: true
+      }
+    })
+
+    // Ao responder, o remetente está visualizando a conversa: marca o que recebeu como lido.
+    await prisma.mensagem.updateMany({
+      where: { id_conversa: id, id_remetente: { not: id_usuario }, lida: false },
+      data: { lida: true }
     })
 
     // Toca a conversa para atualizar a ordenação da inbox

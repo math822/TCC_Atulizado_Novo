@@ -34,7 +34,7 @@ export default function PoliticaPrivacidadePage() {
             <p className="mt-4 leading-relaxed text-slate-600 dark:text-slate-300">
               Durante o uso da plataforma, podem ser fornecidas informações
               necessárias para criação de conta, gerenciamento de perfil,
-              cadastro de negócios, produtos, avaliações, mensagens e outras
+              cadastro de negócios, produtos, avaliações e outras
               funcionalidades disponíveis.
             </p>
           </section>
