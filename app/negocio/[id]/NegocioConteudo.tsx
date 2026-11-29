@@ -1,6 +1,8 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
+import { ArrowLeft, CalendarDays, Heart, MessageCircle, Pencil, Star } from "lucide-react"
 import { useEffect, useState, use } from "react"
 import toast from "react-hot-toast"
 import Navbar from "../../../components/Navbar"
@@ -9,7 +11,6 @@ import AgendarServico from "../../../components/AgendarServico"
 import { categoriaPermiteAgendamento } from "../../lib/agendamento"
 import { moedaBR } from "../../lib/formatar"
 import MapaNegocio from "../../../components/MapaNegocio"
-import PixCopiar from "../../../components/PixCopiar"
 
 export default function NegocioPage({
   params
@@ -189,8 +190,9 @@ export default function NegocioPage({
     return (
       <main className="min-h-screen text-slate-950 dark:text-white">
         <Navbar />
-        <div role="status" className="flex min-h-[60vh] items-center justify-center px-6 text-center">
-          <h1 className="text-4xl font-black text-orange-600">Carregando negócio...</h1>
+        <div role="status" aria-label="Carregando negócio" className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-6 text-center">
+          <span className="ui-spinner text-4xl text-orange-600" aria-hidden="true" />
+          <h1 className="text-4xl font-black text-orange-600 dark:text-orange-300">Carregando negócio...</h1>
         </div>
       </main>
     )
@@ -207,11 +209,11 @@ export default function NegocioPage({
             <button
               type="button"
               onClick={buscarNegocio}
-              className="press min-h-12 rounded-2xl bg-cyan-700 px-6 font-black text-white transition hover:bg-cyan-800"
+              className="ui-button ui-button-accent"
             >
               Tentar novamente
             </button>
-            <Link href="/negocio" className="min-h-12 rounded-2xl border border-cyan-900/20 px-6 py-3 font-black dark:border-cyan-300/20">
+            <Link href="/negocio" className="ui-button ui-button-secondary">
               Voltar para negócios
             </Link>
           </div>
@@ -227,7 +229,7 @@ export default function NegocioPage({
         <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center">
           <h1 className="text-4xl font-black text-red-700 dark:text-red-300">Negócio não encontrado</h1>
           <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">O endereço pode ter mudado ou o negócio não está mais disponível.</p>
-          <Link href="/negocio" className="mt-7 min-h-12 rounded-2xl bg-cyan-700 px-6 py-3 font-black text-white transition hover:bg-cyan-800">
+          <Link href="/negocio" className="ui-button ui-button-primary mt-7">
             Voltar para negócios
           </Link>
         </div>
@@ -246,20 +248,25 @@ export default function NegocioPage({
         <div className="relative mx-auto max-w-7xl">
           <Link
             href="/negocio"
-            className="mb-8 inline-flex min-h-11 items-center rounded-2xl border border-cyan-900/10 bg-white/80 px-5 font-bold text-slate-800 shadow-sm backdrop-blur transition hover:bg-white dark:border-cyan-300/10 dark:bg-slate-900/80 dark:text-white"
+            className="ui-button ui-button-secondary mb-8"
           >
-            ← Voltar para negócios
+            <ArrowLeft size={18} aria-hidden="true" />
+            Voltar para negócios
           </Link>
 
           <div className="grid items-center gap-8 lg:grid-cols-[360px_1fr] lg:gap-12">
-            <div className="future-surface overflow-hidden rounded-[34px] p-2">
+            <div className="ui-card overflow-hidden p-2">
               {fotoAtual ? (
-                <img
+                <Image
                   src={fotoAtual.url}
                   alt={negocio.nome}
+                  width={900}
+                  height={675}
+                  unoptimized={fotoAtual.url.startsWith("/api/imagem-negocio")}
+                  sizes="(max-width: 1024px) 100vw, 360px"
                   onError={(event) => {
                     event.currentTarget.onerror = null
-                    event.currentTarget.src = "/categorias/alimentacao-futuro-v2.png"
+                    event.currentTarget.src = "/categorias/alimentacao-futuro.png"
                   }}
                   className="aspect-[4/3] w-full rounded-[28px] object-cover"
                 />
@@ -278,9 +285,11 @@ export default function NegocioPage({
                       onClick={() => setFotoSelecionada(foto.id_foto)}
                       aria-label={`Ver foto ${foto.ordem + 1}`}
                       aria-pressed={fotoAtual?.id_foto === foto.id_foto}
-                      className={`overflow-hidden rounded-xl border-2 ${fotoAtual?.id_foto === foto.id_foto ? "border-orange-600" : "border-transparent"}`}
+                      className={`ui-icon-button h-auto w-full overflow-hidden rounded-xl border-2 p-0 ${
+                        fotoAtual?.id_foto === foto.id_foto ? "border-orange-600" : "border-transparent"
+                      }`}
                     >
-                      <img src={foto.url} alt="" className="aspect-square w-full object-cover" />
+                      <Image src={foto.url} alt="" width={160} height={160} sizes="80px" unoptimized={foto.url.startsWith("/api/imagem-negocio")} className="aspect-square w-full object-cover" />
                     </button>
                   ))}
                 </div>
@@ -298,12 +307,15 @@ export default function NegocioPage({
 
               <div className="mt-7 flex flex-wrap gap-3">
                 {aceitaAgendamento && (
-                  <div className="future-surface rounded-2xl px-5 py-3 font-bold">
+                  <div className="ui-card rounded-2xl px-5 py-3 font-bold">
                     Agendamentos disponíveis
                   </div>
                 )}
-                <div className="future-surface rounded-2xl px-5 py-3 font-bold">⭐ {negocio.media_avaliacao || "0.0"}</div>
-                <div className="future-surface rounded-2xl px-5 py-3 font-bold">🕒 {negocio.horario_funcionamento || "Horário não informado"}</div>
+                <div className="ui-card inline-flex items-center gap-2 rounded-2xl px-5 py-3 font-bold">
+                  <Star size={17} fill="currentColor" className="text-yellow-500" aria-hidden="true" />
+                  {negocio.media_avaliacao || "0.0"}
+                </div>
+                <div className="ui-card rounded-2xl px-5 py-3 font-bold">🕒 {negocio.horario_funcionamento || "Horário não informado"}</div>
               </div>
 
               <div className="mt-8 flex flex-wrap gap-3">
@@ -312,23 +324,30 @@ export default function NegocioPage({
                   onClick={toggleFavorito}
                   aria-pressed={favorito}
                   aria-label={favorito ? "Remover dos favoritos" : "Adicionar aos favoritos"}
-                  className="press min-h-12 rounded-2xl border-2 border-red-200 bg-white px-6 font-black text-red-600 shadow-sm transition hover:bg-red-50 dark:border-red-900/50 dark:bg-slate-900 dark:hover:bg-red-950/30"
+                  className={`ui-button ui-button-secondary ${favorito ? "text-red-600 dark:text-red-300" : ""}`}
                 >
-                  {favorito ? "♥ Favoritado" : "♡ Favoritar"}
+                  <Heart
+                    size={18}
+                    aria-hidden="true"
+                    fill={favorito ? "currentColor" : "none"}
+                  />
+                  {favorito ? "Favoritado" : "Favoritar"}
                 </button>
 
                 {usuario?.id_usuario === negocio.id_usuario && (
                   <>
                     <Link
                       href={`/editar-negocio/${negocio.id_negocio}`}
-                      className="press inline-flex min-h-12 items-center rounded-2xl border-2 border-cyan-600/40 px-6 font-black text-cyan-700 transition hover:bg-cyan-50 dark:text-cyan-200 dark:hover:bg-slate-800"
+                      className="ui-button ui-button-secondary"
                     >
-                      ✏️ Editar negócio
+                      <Pencil size={18} aria-hidden="true" />
+                      Editar negócio
                     </Link>
                     <Link
                       href={`/dashboard/agendamentos?id_negocio=${negocio.id_negocio}`}
-                      className="press inline-flex min-h-12 items-center rounded-2xl border-2 border-cyan-600/40 px-6 font-black text-cyan-700 transition hover:bg-cyan-50 dark:text-cyan-200 dark:hover:bg-slate-800"
+                      className="ui-button ui-button-secondary"
                     >
+                      <CalendarDays size={18} aria-hidden="true" />
                       Ver agenda
                     </Link>
                   </>
@@ -339,9 +358,12 @@ export default function NegocioPage({
                     type="button"
                     onClick={falarComVendedor}
                     disabled={abrindoChat}
-                    className="press inline-flex min-h-12 items-center rounded-2xl bg-cyan-600 px-6 font-black text-white shadow-lg shadow-cyan-600/20 transition hover:bg-cyan-700 disabled:opacity-60"
+                    aria-busy={abrindoChat}
+                    className="ui-button ui-button-accent"
                   >
-                    {abrindoChat ? "Abrindo chat..." : "💬 Falar com o vendedor"}
+                    {abrindoChat && <span className="ui-spinner" aria-hidden="true" />}
+                    {!abrindoChat && <MessageCircle size={18} aria-hidden="true" />}
+                    {abrindoChat ? "Abrindo chat..." : "Falar com o vendedor"}
                   </button>
                 )}
               </div>
@@ -355,7 +377,7 @@ export default function NegocioPage({
 
           <div className="lg:col-span-2 space-y-8">
 
-            <div className="future-card rounded-3xl p-6 sm:p-8">
+            <div className="ui-card p-6 sm:p-8">
               <h2 className="text-4xl font-black text-orange-600 mb-6">
                 Sobre o negócio
               </h2>
@@ -365,7 +387,7 @@ export default function NegocioPage({
               </p>
             </div>
 
-            <div className="future-card rounded-3xl p-6 sm:p-8">
+            <div className="ui-card p-6 sm:p-8">
               <h2 className="text-4xl font-black text-orange-600 mb-6">
                 Produtos e serviços
               </h2>
@@ -380,13 +402,17 @@ export default function NegocioPage({
                 {negocio.produtos.map((produto: any) => (
                   <div
                     key={produto.id_produto}
-                    className="border border-orange-100 dark:border-slate-700 rounded-3xl p-5 hover:shadow-xl transition"
+                    className="ui-card p-5"
                   >
                     <div className="aspect-[16/10] w-full overflow-hidden rounded-2xl bg-gradient-to-br from-orange-100 to-cyan-100 dark:from-slate-700 dark:to-slate-600 flex items-center justify-center">
                       {produto.imagem ? (
-                        <img
+                        <Image
                           src={produto.imagem}
                           alt={produto.nome}
+                          width={640}
+                          height={400}
+                          unoptimized={produto.imagem.startsWith("/api/imagem-negocio")}
+                          sizes="(max-width: 768px) 100vw, 50vw"
                           onError={(event) => {
                             event.currentTarget.onerror = null
                             event.currentTarget.style.display = "none"
@@ -421,7 +447,7 @@ export default function NegocioPage({
             </div>
 
             {aceitaAgendamento && usuario?.id_usuario !== negocio.id_usuario && (
-              <div className="future-card rounded-3xl p-6 sm:p-8">
+              <div className="ui-card p-6 sm:p-8">
                 <h2 className="text-4xl font-black text-orange-600 mb-3">
                   Agende um horário
                 </h2>
@@ -441,14 +467,14 @@ export default function NegocioPage({
 
           <div className="space-y-8">
 
-            <div className="future-card rounded-3xl p-6 sm:p-8">
+            <div className="ui-card p-6 sm:p-8">
               <h2 className="text-3xl font-black text-orange-600 mb-6">
                 Informações
               </h2>
 
               <div className="space-y-5">
                 <div>
-                  <p className="text-gray-400 font-bold">
+                  <p className="text-gray-600 dark:text-gray-400 font-bold">
                     Contato
                   </p>
 
@@ -458,7 +484,7 @@ export default function NegocioPage({
                 </div>
 
                 <div>
-                  <p className="text-gray-400 font-bold">
+                  <p className="text-gray-600 dark:text-gray-400 font-bold">
                     Horário
                   </p>
 
@@ -469,7 +495,7 @@ export default function NegocioPage({
 
                 {negocio.endereco && (
                   <div>
-                    <p className="text-gray-400 font-bold">
+                    <p className="text-gray-600 dark:text-gray-400 font-bold">
                       Endereço
                     </p>
 
@@ -486,7 +512,7 @@ export default function NegocioPage({
             </div>
 
             {negocio.endereco && (
-              <div className="future-card rounded-3xl p-6 sm:p-8">
+              <div className="ui-card p-6 sm:p-8">
                 <h2 className="mb-6 text-3xl font-black text-orange-600">Localização no mapa</h2>
                 <MapaNegocio
                   nome={negocio.nome}
@@ -497,51 +523,56 @@ export default function NegocioPage({
               </div>
             )}
 
-            {negocio.chave_pix && <PixCopiar chave={negocio.chave_pix} />}
+            <div className="ui-card p-6 sm:p-8">
+              <h2 className="mb-4 text-3xl font-black text-orange-700 dark:text-orange-300">Pagamento</h2>
+              <p className="leading-relaxed text-slate-600 dark:text-slate-300">
+                Combine valores, entrega e forma de pagamento diretamente com o empreendedor. A Lá da Vendinha não processa transações financeiras.
+              </p>
+            </div>
 
-            <div className="future-card rounded-3xl p-6 sm:p-8">
+            <div className="ui-card p-6 sm:p-8">
               <h2 className="text-3xl font-black text-orange-600 mb-6">
                 Avaliações
               </h2>
 
               {usuario?.id_usuario !== negocio.id_usuario && (
-              <form onSubmit={enviarAvaliacao} className="space-y-5 mb-10">
-                <div>
-                  <label className="font-bold text-gray-700 dark:text-white" htmlFor="nota">
-                    Nota
-                  </label>
+                <form onSubmit={enviarAvaliacao} className="mb-10 space-y-5">
+                  <div>
+                    <label className="ui-label" htmlFor="nota">
+                      Nota
+                    </label>
                     <select
                       id="nota"
-                    value={nota}
-                    onChange={(e) => setNota(Number(e.target.value))}
-                    className="w-full mt-2 border border-orange-100 dark:border-slate-700 bg-orange-50/60 dark:bg-slate-800 rounded-2xl p-4 outline-none focus:border-orange-500 text-gray-900 dark:text-white"
-                  >
-                    <option value={5}>5 ⭐</option>
-                    <option value={4}>4 ⭐</option>
-                    <option value={3}>3 ⭐</option>
-                    <option value={2}>2 ⭐</option>
-                    <option value={1}>1 ⭐</option>
-                  </select>
-                </div>
+                      value={nota}
+                      onChange={(e) => setNota(Number(e.target.value))}
+                      className="ui-select mt-2"
+                    >
+                      <option value={5}>5 ⭐</option>
+                      <option value={4}>4 ⭐</option>
+                      <option value={3}>3 ⭐</option>
+                      <option value={2}>2 ⭐</option>
+                      <option value={1}>1 ⭐</option>
+                    </select>
+                  </div>
 
-                <div>
-                  <label className="font-bold text-gray-700 dark:text-white" htmlFor="comentario">
-                    Comentário
-                  </label>
+                  <div>
+                    <label className="ui-label" htmlFor="comentario">
+                      Comentário
+                    </label>
                     <textarea
                       id="comentario"
-                    required
-                    value={comentario}
-                    onChange={(e) => setComentario(e.target.value)}
-                    placeholder="Digite sua avaliação..."
-                    className="w-full mt-2 border border-orange-100 dark:border-slate-700 bg-orange-50/60 dark:bg-slate-800 rounded-2xl p-4 h-32 outline-none focus:border-orange-500 text-gray-900 dark:text-white"
-                  />
-                </div>
+                      required
+                      value={comentario}
+                      onChange={(e) => setComentario(e.target.value)}
+                      placeholder="Digite sua avaliação..."
+                      className="ui-textarea mt-2"
+                    />
+                  </div>
 
-                <button className="w-full bg-orange-600 hover:bg-orange-700 text-white font-black py-4 rounded-2xl">
-                  Enviar avaliação
-                </button>
-              </form>
+                  <button type="submit" className="ui-button ui-button-primary ui-button-block">
+                    Enviar avaliação
+                  </button>
+                </form>
               )}
 
               {negocio.avaliacoes.length === 0 && (
@@ -554,14 +585,17 @@ export default function NegocioPage({
                 {negocio.avaliacoes.map((avaliacao: any) => (
                   <div
                     key={avaliacao.id_avaliacao}
-                    className="border border-orange-100 dark:border-slate-700 rounded-2xl p-5"
+                    className="ui-card p-5"
                   >
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-600 text-sm font-black text-white">
                         {avaliacao.usuario?.foto_perfil ? (
-                          <img
+                          <Image
                             src={avaliacao.usuario.foto_perfil}
                             alt=""
+                            width={40}
+                            height={40}
+                            sizes="40px"
                             className="h-full w-full object-cover"
                           />
                         ) : (

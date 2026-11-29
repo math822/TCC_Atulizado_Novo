@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { MessageCircle } from "lucide-react"
 import { useEffect, useState } from "react"
 import Navbar from "../../components/Navbar"
 import Footer from "../../components/Footer"
@@ -68,13 +69,14 @@ export default function MensagensPage() {
 
       <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
         {carregando ? (
-          <p role="status" className="text-center text-lg font-bold text-slate-500 dark:text-slate-300">
-            Carregando conversas...
-          </p>
+          <div role="status" className="flex items-center justify-center gap-3 text-center text-lg font-bold text-slate-500 dark:text-slate-300">
+            <span className="ui-spinner text-orange-600" aria-hidden="true" />
+            <span>Carregando conversas...</span>
+          </div>
         ) : conversas.length === 0 ? (
-          <div className="future-card rounded-3xl p-10 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-100 text-3xl dark:bg-slate-800">
-              💬
+          <div className="ui-card rounded-3xl p-10 text-center">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-100 text-cyan-800 dark:bg-slate-800 dark:text-cyan-300">
+              <MessageCircle size={30} aria-hidden="true" />
             </div>
             <h2 className="mt-5 text-2xl font-black">Nenhuma conversa ainda</h2>
             <p className="mt-3 text-lg text-slate-600 dark:text-slate-300">
@@ -82,7 +84,7 @@ export default function MensagensPage() {
             </p>
             <Link
               href="/negocio"
-              className="press mt-6 inline-flex min-h-12 items-center rounded-2xl bg-orange-600 px-6 font-black text-white shadow-lg shadow-orange-600/20 transition hover:bg-orange-700"
+              className="ui-button ui-button-primary ui-button-lg mt-6"
             >
               Explorar negócios
             </Link>
@@ -95,9 +97,9 @@ export default function MensagensPage() {
                 <Reveal as="li" key={c.id_conversa} delay={i * 60} variant="up">
                   <Link
                     href={`/mensagens/${c.id_conversa}`}
-                    className="future-card shine hover-rise flex items-center gap-4 rounded-3xl p-5"
+                    className="ui-card ui-card-interactive flex items-center gap-4 rounded-3xl p-5"
                   >
-                    <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-cyan-600 text-xl font-black text-white">
+                    <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-orange-700 to-cyan-700 text-xl font-black text-white">
                       {c.outro.foto_perfil ? (
                         <img src={c.outro.foto_perfil} alt="" className="h-full w-full object-cover" />
                       ) : (
@@ -127,7 +129,7 @@ export default function MensagensPage() {
                     </div>
 
                     {c.nao_lidas > 0 && (
-                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-orange-600 text-sm font-black text-white">
+                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-orange-700 text-sm font-black text-white">
                         {c.nao_lidas}
                       </span>
                     )}

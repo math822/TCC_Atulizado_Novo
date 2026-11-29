@@ -1,8 +1,27 @@
 "use client"
 
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { useTheme } from "next-themes"
+import {
+  Bell,
+  CalendarDays,
+  Heart,
+  Home,
+  KeyRound,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  MessageCircle,
+  Moon,
+  Package,
+  Sun,
+  UserPlus,
+  UserRound,
+  X,
+  type LucideIcon,
+} from "lucide-react"
 import SearchBar from "./SearchBar"
 
 interface NavbarProps {
@@ -28,9 +47,12 @@ export default function Navbar({
     const [notificacoesConta, setNotificacoesConta] = useState<NotificacaoConta[]>([])
     const [notifAberto, setNotifAberto] = useState(false)
     const notifRef = useRef<HTMLDivElement>(null)
+    const notifBotaoRef = useRef<HTMLButtonElement>(null)
 
     const [menuAberto, setMenuAberto] = useState(false)
     const menuRef = useRef<HTMLDivElement>(null)
+    const menuBotaoRef = useRef<HTMLButtonElement>(null)
+    const pathname = usePathname()
 
     const { resolvedTheme, setTheme } = useTheme()
     const [montado, setMontado] = useState(false)
@@ -97,12 +119,52 @@ export default function Navbar({
         return () => document.removeEventListener("mousedown", aoClicarFora)
     }, [])
 
+    useEffect(() => {
+        setNotifAberto(false)
+        setMenuAberto(false)
+    }, [pathname])
+
+    useEffect(() => {
+        if (!notifAberto && !menuAberto) return
+
+        const container = notifAberto ? notifRef.current : menuRef.current
+        const gatilho = notifAberto ? notifBotaoRef.current : menuBotaoRef.current
+        const painel = container?.querySelector<HTMLElement>(".ui-dropdown")
+        const focaveis = Array.from(painel?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') || [])
+        ;(focaveis[0] || painel)?.focus()
+
+        function aoTeclar(e: KeyboardEvent) {
+            if (e.key === "Escape") {
+                setNotifAberto(false)
+                setMenuAberto(false)
+                gatilho?.focus()
+                return
+            }
+
+            if (e.key !== "Tab" || !focaveis.length) return
+
+            const primeiro = focaveis[0]
+            const ultimo = focaveis[focaveis.length - 1]
+
+            if (e.shiftKey && document.activeElement === primeiro) {
+                e.preventDefault()
+                ultimo.focus()
+            } else if (!e.shiftKey && document.activeElement === ultimo) {
+                e.preventDefault()
+                primeiro.focus()
+            }
+        }
+
+        document.addEventListener("keydown", aoTeclar)
+        return () => document.removeEventListener("keydown", aoTeclar)
+    }, [notifAberto, menuAberto])
+
     // Monta a lista de notificações ativas (mensagens + notificações da conta)
-    const notificacoes: { id?: string; icone: string; texto: string; href: string }[] = []
+    const notificacoes: { id?: string; icone: LucideIcon; texto: string; href: string }[] = []
     if (usuario) {
         if (naoLidas > 0) {
             notificacoes.push({
-                icone: "💬",
+                icone: MessageCircle,
                 texto: `Você tem ${naoLidas} mensagem${naoLidas > 1 ? "ns" : ""} não lida${naoLidas > 1 ? "s" : ""}`,
                 href: "/mensagens"
             })
@@ -110,7 +172,7 @@ export default function Navbar({
         for (const item of notificacoesConta.filter((item) => !item.lida)) {
             notificacoes.push({
                 id: item.id_notificacao,
-                icone: "📅",
+                icone: CalendarDays,
                 texto: `${item.titulo}: ${item.mensagem}`,
                 href: item.link || "/perfil"
             })
@@ -119,19 +181,19 @@ export default function Navbar({
     const temNotificacao = notificacoes.length > 0
 
     // Itens do menu que aparece no celular.
-    const menu = usuario
+    const menu: { icone: LucideIcon; texto: string; href: string }[] = usuario
         ? [
-            { icone: "🏠", texto: "Início", href: "/" },
-            { icone: "👤", texto: "Meu perfil", href: "/perfil" },
-            { icone: "→", texto: "Meus agendamentos", href: "/meus-agendamentos" },
+            { icone: Home, texto: "Início", href: "/" },
+            { icone: UserRound, texto: "Meu perfil", href: "/perfil" },
+            { icone: CalendarDays, texto: "Meus agendamentos", href: "/meus-agendamentos" },
             ...(usuario.tipo === "empreendedor"
-                ? [{ icone: "📊", texto: "Painel", href: "/dashboard" }, { icone: "📦", texto: "Meus produtos", href: "/produtos" }]
+                ? [{ icone: LayoutDashboard, texto: "Painel", href: "/dashboard" }, { icone: Package, texto: "Meus produtos", href: "/produtos" }]
                 : []),
         ]
         : [
-            { icone: "🏠", texto: "Início", href: "/" },
-            { icone: "🔑", texto: "Entrar", href: "/login" },
-            { icone: "📝", texto: "Criar conta", href: "/cadastro" },
+            { icone: Home, texto: "Início", href: "/" },
+            { icone: KeyRound, texto: "Entrar", href: "/login" },
+            { icone: UserPlus, texto: "Criar conta", href: "/cadastro" },
         ]
 
     async function marcarNotificacao(id?: string) {
@@ -158,7 +220,7 @@ export default function Navbar({
     }
 
     return (
-        <header className="sticky top-0 z-50 border-b border-cyan-900/10 bg-white/85 shadow-[0_8px_35px_-28px_rgba(8,145,178,0.8)] backdrop-blur-xl transition-colors dark:border-cyan-300/10 dark:bg-slate-950/85">
+        <header className="sticky top-0 z-50 border-b border-cyan-900/10 bg-white/80 shadow-[0_12px_45px_-30px_rgba(8,145,178,0.9)] backdrop-blur-2xl transition-colors dark:border-cyan-300/10 dark:bg-slate-950/80">
 
             <div className="mx-auto flex min-h-20 max-w-7xl flex-wrap items-center justify-between gap-x-3 px-4 py-3 sm:flex-nowrap sm:px-6 lg:px-8">
 
@@ -182,12 +244,14 @@ export default function Navbar({
                 </Link>
 
                 {/* BUSCA */}
-                <SearchBar
+                {pathname !== "/" && (
+                  <SearchBar
                     busca={setBusca ? busca : undefined}
                     setBusca={setBusca}
                     className="order-3 mt-3 basis-full sm:order-none sm:mx-2 sm:mt-0 sm:max-w-md sm:basis-auto flex-1"
-                    inputClassName="min-h-12 w-full rounded-2xl border border-cyan-900/10 bg-slate-50/90 py-3 pl-12 pr-4 text-base font-semibold text-slate-900 placeholder-slate-500 transition-all focus:border-cyan-600 focus:bg-white focus:outline-none dark:border-cyan-300/10 dark:bg-slate-900 dark:text-white dark:placeholder-slate-400 dark:focus:bg-slate-900"
-                />
+                    inputClassName="ui-input min-h-12 w-full rounded-2xl py-3 pl-12 pr-4 text-base font-semibold"
+                  />
+                )}
 
                 {/* ÍCONES */}
                 <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
@@ -199,11 +263,11 @@ export default function Navbar({
                         href="/mensagens"
                         title="Mensagens"
                         aria-label={naoLidas > 0 ? `Abrir mensagens, ${naoLidas} não lidas` : "Abrir mensagens"}
-                        className="relative flex h-11 w-11 items-center justify-center rounded-2xl text-xl text-slate-700 transition hover:bg-cyan-50 hover:text-cyan-800 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-cyan-200"
+                        className="ui-icon-button relative"
                     >
-                        💬
+                        <MessageCircle size={22} aria-hidden="true" />
                         {naoLidas > 0 && (
-                            <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-600 px-1 text-[11px] font-black text-white ring-2 ring-white dark:ring-slate-950">
+                            <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-700 px-1 text-[11px] font-black text-white ring-2 ring-white dark:ring-slate-950">
                                 {naoLidas > 9 ? "9+" : naoLidas}
                             </span>
                         )}
@@ -214,22 +278,24 @@ export default function Navbar({
                         href="/perfil#favoritos"
                         title="Meus Favoritos"
                         aria-label="Abrir meus favoritos"
-                        className="flex h-11 w-11 items-center justify-center rounded-2xl text-xl text-slate-700 transition hover:bg-cyan-50 hover:text-cyan-800 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-cyan-200"
+                        className="ui-icon-button"
                     >
-                        ❤️
+                        <Heart size={22} aria-hidden="true" />
                     </Link>
 
                     {/* NOTIFICAÇÕES */}
                     <div ref={notifRef} className="relative">
                         <button
+                            ref={notifBotaoRef}
                             type="button"
                             title="Notificações"
                             aria-label={temNotificacao ? "Abrir notificações, há novidades" : "Abrir notificações"}
                             aria-expanded={notifAberto}
-                            onClick={() => setNotifAberto((v) => !v)}
-                            className="relative flex h-11 w-11 items-center justify-center rounded-2xl text-xl text-slate-700 transition hover:bg-cyan-50 hover:text-cyan-800 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-cyan-200"
+                            aria-controls="menu-notificacoes"
+                            onClick={() => { setNotifAberto((v) => !v); setMenuAberto(false) }}
+                            className="ui-icon-button relative"
                         >
-                            🔔
+                            <Bell size={22} aria-hidden="true" />
 
                             {temNotificacao && (
                                 <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-orange-600 rounded-full ring-2 ring-white dark:ring-slate-900 animate-pulse" />
@@ -237,28 +303,33 @@ export default function Navbar({
                         </button>
 
                         {notifAberto && (
-                            <div className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-cyan-900/10 bg-white text-slate-900 shadow-2xl dark:border-cyan-300/10 dark:bg-slate-900 dark:text-white">
+                            <div id="menu-notificacoes" tabIndex={-1} className="ui-dropdown absolute right-0 top-full z-50 mt-3 w-80 overflow-hidden text-slate-900 outline-none dark:text-white">
                                 <p className="border-b border-cyan-900/10 px-4 py-2.5 text-sm font-black dark:border-cyan-300/10">
                                     Notificações
                                 </p>
                                 {notificacoes.length === 0 ? (
                                     <p className="px-4 py-4 text-sm text-slate-500 dark:text-slate-400">
-                                        Nenhuma notificação nova. 🙂
+                                        Nenhuma notificação nova.
                                     </p>
                                 ) : (
                                     <ul className="py-1">
-                                        {notificacoes.map((n, i) => (
+                                        {notificacoes.map((n, i) => {
+                                            const Icone = n.icone
+                                            return (
                                             <li key={n.id || i}>
                                                 <Link
                                                     href={n.href}
                                                     onClick={() => { setNotifAberto(false); marcarNotificacao(n.id) }}
-                                                    className="flex items-start gap-3 px-4 py-2.5 text-sm transition hover:bg-orange-50 dark:hover:bg-slate-800"
+                                                    className="ui-suggestion flex items-start gap-3 px-4 py-3 text-sm font-semibold transition hover:bg-orange-50/70 dark:hover:bg-slate-800/70"
                                                 >
-                                                    <span aria-hidden="true" className="text-lg leading-none">{n.icone}</span>
-                                                    <span className="min-w-0 flex-1 font-semibold leading-snug">{n.texto}</span>
+                                                    <span className="mt-0.5 flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-orange-50 text-orange-700 dark:bg-orange-500/10 dark:text-orange-300">
+                                                        <Icone size={17} aria-hidden="true" />
+                                                    </span>
+                                                    <span className="min-w-0 flex-1 leading-snug">{n.texto}</span>
                                                 </Link>
                                             </li>
-                                        ))}
+                                            )
+                                        })}
                                     </ul>
                                 )}
                             </div>
@@ -286,9 +357,9 @@ export default function Navbar({
                                 ? "Mudar para modo claro"
                                 : "Mudar para modo escuro"
                         }
-                        className="flex h-11 w-11 items-center justify-center rounded-2xl text-xl text-slate-700 transition hover:bg-cyan-50 hover:text-cyan-800 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-cyan-200"
+                        className="ui-icon-button"
                     >
-                        {montado ? (temaEscuro ? "☀️" : "🌙") : ""}
+                        {montado ? (temaEscuro ? <Sun size={22} aria-hidden="true" /> : <Moon size={22} aria-hidden="true" />) : <span className="h-[22px] w-[22px]" />}
                     </button>
 
                     {/* DIVISÓRIA */}
@@ -304,9 +375,10 @@ export default function Navbar({
                                 <Link
                                     href="/dashboard"
                                     title="Painel do empreendedor"
-                                    className="press hidden items-center rounded-full bg-cyan-600 px-4 py-2.5 text-sm font-black text-white transition hover:bg-cyan-700 sm:inline-flex"
+                                    className="ui-button ui-button-accent ui-button-sm hidden rounded-full sm:inline-flex"
                                 >
-                                    📊 Painel
+                                    <LayoutDashboard size={16} aria-hidden="true" />
+                                    Painel
                                 </Link>
                             )}
 
@@ -314,7 +386,7 @@ export default function Navbar({
                             <Link
                                 href="/perfil"
                                 title="Meu perfil"
-                                className="flex items-center gap-2 p-1.5 pl-3 rounded-full bg-orange-50 dark:bg-slate-800 border border-orange-200 dark:border-slate-700 hover:border-orange-400 transition"
+                                className="ui-button ui-button-secondary min-h-11 gap-2 rounded-full p-1.5 pl-3"
                             >
 
                                 <span className="text-xs font-bold text-gray-800 dark:text-gray-200 max-w-[100px] truncate hidden md:inline-block">
@@ -322,7 +394,7 @@ export default function Navbar({
                                 </span>
 
                                 {/* FOTO DO PERFIL / GOOGLE */}
-                                <div className="w-8 h-8 rounded-full overflow-hidden bg-orange-600 text-white font-black text-sm flex items-center justify-center">
+                                <div className="w-8 h-8 rounded-full overflow-hidden bg-orange-700 text-white font-black text-sm flex items-center justify-center">
 
                                     {usuario.foto_perfil ? (
 
@@ -336,7 +408,7 @@ export default function Navbar({
 
                                         usuario.nome
                                             ? usuario.nome[0].toUpperCase()
-                                            : "👤"
+                                            : <UserRound size={18} aria-hidden="true" />
 
                                     )}
 
@@ -349,8 +421,9 @@ export default function Navbar({
                                 type="button"
                                 onClick={sair}
                                 title="Sair da conta"
-                                className="hidden sm:inline-flex items-center bg-white dark:bg-slate-900 text-red-600 border border-red-200 dark:border-red-900/50 hover:bg-red-50 dark:hover:bg-red-950/30 px-4 py-2.5 rounded-full text-sm font-bold transition-all"
+                                className="ui-button ui-button-ghost ui-button-sm hidden border border-red-200/70 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-900/50 dark:hover:bg-red-950/30 dark:hover:text-red-300 sm:inline-flex"
                             >
+                                <LogOut size={16} aria-hidden="true" />
                                 Sair
                             </button>
 
@@ -364,7 +437,7 @@ export default function Navbar({
                             {/* CRIAR CONTA */}
                             <Link
                                 href="/cadastro"
-                                className="press hidden min-h-11 items-center rounded-2xl border-2 border-orange-600 bg-white px-5 py-2.5 text-base font-bold text-orange-700 transition-all hover:bg-orange-50 dark:bg-slate-950 dark:text-orange-300 dark:hover:bg-slate-800 sm:inline-flex"
+                                className="ui-button ui-button-secondary hidden min-h-11 sm:inline-flex"
                             >
                                 Criar conta
                             </Link>
@@ -372,7 +445,7 @@ export default function Navbar({
                             {/* ENTRAR */}
                             <Link
                                 href="/login"
-                                className="press flex min-h-11 items-center rounded-2xl bg-orange-600 px-5 py-2.5 text-base font-black text-white shadow-lg shadow-orange-600/20 transition-all hover:bg-orange-700"
+                                className="ui-button ui-button-primary min-h-11"
                             >
                                 Entrar
                             </Link>
@@ -384,36 +457,47 @@ export default function Navbar({
                         então tudo que sumiu (Painel, Sair, Criar conta) vive aqui. */}
                     <div ref={menuRef} className="relative sm:hidden">
                         <button
+                            ref={menuBotaoRef}
                             type="button"
-                            onClick={() => setMenuAberto((v) => !v)}
-                            aria-label="Abrir menu de navegação"
+                            onClick={() => { setMenuAberto((v) => !v); setNotifAberto(false) }}
+                            aria-label={menuAberto ? "Fechar menu de navegação" : "Abrir menu de navegação"}
                             aria-expanded={menuAberto}
-                            className="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-900/10 bg-white text-lg text-slate-700 transition hover:bg-cyan-50 dark:border-cyan-300/10 dark:bg-slate-900 dark:text-slate-200"
+                            aria-controls="menu-navegacao"
+                            className="ui-icon-button"
                         >
-                            {menuAberto ? "✕" : "☰"}
+                            {menuAberto ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
                         </button>
 
                         {menuAberto && (
-                            <nav className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-cyan-900/10 bg-white text-slate-900 shadow-2xl dark:border-cyan-300/10 dark:bg-slate-900 dark:text-white">
-                                {menu.map((item) => (
+                            <nav id="menu-navegacao" tabIndex={-1} className="ui-dropdown absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden p-2 text-slate-900 outline-none dark:text-white">
+                                {menu.map((item) => {
+                                    const Icone = item.icone
+                                    return (
                                     <Link
                                         key={item.href}
                                         href={item.href}
+                                        aria-current={pathname === item.href ? "page" : undefined}
                                         onClick={() => setMenuAberto(false)}
-                                        className="flex items-center gap-3 px-4 py-3 text-sm font-bold transition hover:bg-orange-50 dark:hover:bg-slate-800"
+                                        className="ui-suggestion flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition hover:bg-orange-50/70 dark:hover:bg-slate-800/70"
                                     >
-                                        <span aria-hidden="true">{item.icone}</span>
+                                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-700 dark:bg-orange-500/10 dark:text-orange-300">
+                                            <Icone size={17} aria-hidden="true" />
+                                        </span>
                                         {item.texto}
                                     </Link>
-                                ))}
+                                    )
+                                })}
 
                                 {usuario && (
                                     <button
                                         type="button"
                                         onClick={() => { setMenuAberto(false); sair() }}
-                                        className="w-full border-t border-cyan-900/10 px-4 py-3 text-left text-sm font-bold text-red-600 transition hover:bg-red-50 dark:border-cyan-300/10 dark:hover:bg-red-950/30"
+                                        className="ui-suggestion mt-1 flex w-full items-center gap-3 rounded-xl border-t border-cyan-900/10 px-3 py-3 text-left text-sm font-bold text-red-700 transition hover:bg-red-50 dark:border-cyan-300/10 dark:hover:bg-red-950/30 dark:text-red-300"
                                     >
-                                        🚪 Sair da conta
+                                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-300">
+                                            <LogOut size={17} aria-hidden="true" />
+                                        </span>
+                                        Sair da conta
                                     </button>
                                 )}
                             </nav>

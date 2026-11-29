@@ -7,9 +7,6 @@ import { categoriaPermiteAgendamento } from "../../lib/agendamento"
 import GaleriaNegocio from "../../../components/GaleriaNegocio"
 import ConfigurarDisponibilidade from "../../../components/ConfigurarDisponibilidade"
 
-const campo =
-  "w-full rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 min-h-12 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
-
 export default function EditarNegocioPage({
   params
 }: {
@@ -207,9 +204,10 @@ export default function EditarNegocioPage({
   if (carregando) {
     return (
       <main className="flex min-h-screen items-center justify-center text-slate-950 dark:text-white">
-        <h1 className="text-4xl font-black text-orange-600">
+        <p role="status" className="flex items-center gap-3 text-2xl font-black text-orange-600">
+          <span className="ui-spinner" aria-hidden="true" />
           Carregando negócio...
-        </h1>
+        </p>
       </main>
     )
   }
@@ -219,7 +217,7 @@ export default function EditarNegocioPage({
       <Navbar />
 
       <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-12 sm:px-6">
-        <div className="future-card overflow-hidden rounded-[40px]">
+        <div className="future-card ui-card overflow-hidden rounded-[40px]">
 
           <div className="relative overflow-hidden border-b border-cyan-900/10 px-10 py-12 dark:border-cyan-300/10">
             <div className="future-grid pointer-events-none absolute inset-0" />
@@ -238,15 +236,15 @@ export default function EditarNegocioPage({
             <GaleriaNegocio idNegocio={id} fotosIniciais={fotos} />
 
             <div>
-              <label className="mb-2 block font-bold text-slate-700 dark:text-slate-200" htmlFor="nome">
+              <label className="ui-label mb-2" htmlFor="nome">
                 Nome
               </label>
               <input
-                id="nome" required value={nome} onChange={(e) => setNome(e.target.value)} className={campo} />
+                id="nome" required value={nome} onChange={(e) => setNome(e.target.value)} className="ui-input" />
             </div>
 
             <div>
-              <label className="mb-2 block font-bold text-slate-700 dark:text-slate-200" htmlFor="categoria">
+              <label className="ui-label mb-2" htmlFor="categoria">
                 Categoria
               </label>
               <select
@@ -259,7 +257,7 @@ export default function EditarNegocioPage({
                   const novaCategoria = categorias.find((categoria) => categoria.id_categoria === novoId)
                   if (!categoriaPermiteAgendamento(novaCategoria?.nome)) setAgendamentoAtivo(false)
                 }}
-                className={campo}
+                className="ui-select"
               >
                 <option value="">Selecione uma categoria</option>
                 {categorias.map((categoria) => (
@@ -271,12 +269,12 @@ export default function EditarNegocioPage({
             </div>
 
             {permiteAgendamento && (
-              <label className="flex cursor-pointer items-start gap-4 rounded-2xl border border-cyan-900/10 bg-cyan-50/60 p-5 dark:border-cyan-300/10 dark:bg-cyan-950/20">
+              <label className="ui-choice cursor-pointer items-start">
                 <input
                   type="checkbox"
                   checked={agendamentoAtivo}
                   onChange={(e) => setAgendamentoAtivo(e.target.checked)}
-                  className="mt-1 h-5 w-5 flex-shrink-0 accent-orange-600"
+                  className="ui-check mt-1"
                 />
                 <span>
                   <span className="block font-black text-slate-900 dark:text-white">Atendimento com hora marcada</span>
@@ -292,46 +290,48 @@ export default function EditarNegocioPage({
             )}
 
             <div>
-              <label className="mb-2 block font-bold text-slate-700 dark:text-slate-200" htmlFor="descricao">
+              <label className="ui-label mb-2" htmlFor="descricao">
                 Descrição
               </label>
               <textarea
-                id="descricao" required value={descricao} onChange={(e) => setDescricao(e.target.value)} className={`${campo} h-40`} />
+                id="descricao" required value={descricao} onChange={(e) => setDescricao(e.target.value)} className="ui-textarea h-40" />
             </div>
 
             <div className="grid gap-5 md:grid-cols-2">
               <div>
-                <label className="mb-2 block font-bold text-slate-700 dark:text-slate-200" htmlFor="telefone">Telefone</label>
-                <input id="telefone" required value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="Telefone" className={campo} />
+                <label className="ui-label mb-2" htmlFor="telefone">Telefone</label>
+                <input id="telefone" required value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="Telefone" className="ui-input" />
               </div>
               <div>
-                <label className="mb-2 block font-bold text-slate-700 dark:text-slate-200" htmlFor="chave-pix">Chave Pix</label>
-                <input id="chave-pix" value={chavePix} onChange={(e) => setChavePix(e.target.value)} placeholder="Chave Pix" maxLength={120} className={campo} />
+                <label className="ui-label mb-2" htmlFor="chave-pix">Chave Pix</label>
+                <input id="chave-pix" value={chavePix} onChange={(e) => setChavePix(e.target.value)} placeholder="Chave Pix" maxLength={120} className="ui-input" />
               </div>
               <div className="md:col-span-2">
-                <label className="mb-2 block font-bold text-slate-700 dark:text-slate-200" htmlFor="horario">Horário de funcionamento</label>
-                <input id="horario" value={horario} onChange={(e) => setHorario(e.target.value)} placeholder="Horário" className={campo} />
+                <label className="ui-label mb-2" htmlFor="horario">Horário de funcionamento</label>
+                <input id="horario" value={horario} onChange={(e) => setHorario(e.target.value)} placeholder="Horário" className="ui-input" />
               </div>
             </div>
 
             <h2 className="text-3xl font-black text-orange-600">Endereço</h2>
 
             <div className="grid gap-5 md:grid-cols-2">
-              <input required aria-label="Rua" value={rua} onChange={(e) => setRua(e.target.value)} placeholder="Rua" className={campo} />
-              <input required aria-label="Número" value={numero} onChange={(e) => setNumero(e.target.value)} placeholder="Número" className={campo} />
-              <input required aria-label="Bairro" value={bairro} onChange={(e) => setBairro(e.target.value)} placeholder="Bairro" className={campo} />
-              <input required aria-label="Cidade" value={cidade} onChange={(e) => setCidade(e.target.value)} placeholder="Cidade" className={campo} />
-              <input required aria-label="Estado" value={estado} onChange={(e) => setEstado(e.target.value)} placeholder="Estado" className={campo} />
-              <input required aria-label="CEP" value={cep} onChange={(e) => setCep(e.target.value)} placeholder="CEP" className={campo} />
+              <input required aria-label="Rua" value={rua} onChange={(e) => setRua(e.target.value)} placeholder="Rua" className="ui-input" />
+              <input required aria-label="Número" value={numero} onChange={(e) => setNumero(e.target.value)} placeholder="Número" className="ui-input" />
+              <input required aria-label="Bairro" value={bairro} onChange={(e) => setBairro(e.target.value)} placeholder="Bairro" className="ui-input" />
+              <input required aria-label="Cidade" value={cidade} onChange={(e) => setCidade(e.target.value)} placeholder="Cidade" className="ui-input" />
+              <input required aria-label="Estado" value={estado} onChange={(e) => setEstado(e.target.value)} placeholder="Estado" className="ui-input" />
+              <input required aria-label="CEP" value={cep} onChange={(e) => setCep(e.target.value)} placeholder="CEP" className="ui-input" />
             </div>
 
-            <div className="rounded-2xl border border-cyan-900/10 bg-cyan-50/60 p-5 dark:border-cyan-300/10 dark:bg-cyan-950/20">
+            <div className="ui-card rounded-2xl bg-cyan-50/60 p-5 dark:bg-cyan-950/20">
               <button
                 type="button"
                 onClick={localizarNoMapa}
                 disabled={buscandoMapa || !rua || !cidade}
-                className="press rounded-2xl bg-cyan-700 px-5 py-3 font-black text-white transition hover:bg-cyan-800 disabled:opacity-50"
+                className="ui-button ui-button-accent"
+                aria-busy={buscandoMapa}
               >
+                {buscandoMapa && <span className="ui-spinner" aria-hidden="true" />}
                 {buscandoMapa ? "Localizando..." : "Atualizar localização no mapa"}
               </button>
               <p className="mt-3 text-sm font-bold text-slate-600 dark:text-slate-300">
@@ -340,14 +340,17 @@ export default function EditarNegocioPage({
             </div>
 
             <button
+              type="submit"
               disabled={salvando || carregandoCategorias}
-              className="press w-full rounded-2xl bg-orange-600 py-5 text-xl font-black text-white shadow-xl shadow-orange-600/20 transition hover:bg-orange-700 disabled:bg-gray-400"
+              className="ui-button ui-button-primary ui-button-lg ui-button-block"
+              aria-busy={salvando || carregandoCategorias}
             >
+              {(salvando || carregandoCategorias) && <span className="ui-spinner" aria-hidden="true" />}
               {salvando ? "Salvando..." : carregandoCategorias ? "Carregando categorias..." : "Salvar alterações"}
             </button>
 
             {mensagem && (
-              <p className="text-center font-bold text-orange-700">{mensagem}</p>
+              <p role="status" className="text-center font-bold text-orange-700 dark:text-orange-300">{mensagem}</p>
             )}
 
           </form>

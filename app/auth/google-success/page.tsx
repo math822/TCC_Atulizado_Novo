@@ -125,7 +125,7 @@ export default function GoogleSuccess() {
       <div className="pointer-events-none absolute -left-24 top-0 h-80 w-80 rounded-full bg-orange-400/20 blur-3xl" />
       <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-cyan-400/20 blur-3xl" />
 
-      <div className="future-surface animate-pop relative w-full max-w-md rounded-[32px] p-10 text-center">
+      <div className="ui-card animate-pop relative w-full max-w-md rounded-[32px] p-10 text-center">
         <div className="mx-auto mb-8 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-cyan-600 text-4xl font-black text-white">
           ✓
         </div>
@@ -137,7 +137,7 @@ export default function GoogleSuccess() {
         </p>
 
         <div className="mt-8 flex justify-center">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-orange-500 border-t-transparent" />
+          <div className="ui-spinner h-10 w-10 border-4 border-orange-600 border-t-transparent text-orange-600" />
         </div>
       </div>
     </main>

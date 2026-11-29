@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { ArrowLeft, ImagePlus, Send, Trash2 } from "lucide-react"
 import { useEffect, useRef, useState, use } from "react"
 import toast from "react-hot-toast"
 import Navbar from "../../../components/Navbar"
@@ -241,12 +242,12 @@ export default function ConversaPage({
             <Link
               href="/mensagens"
               aria-label="Voltar para as mensagens"
-              className="press flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-900/10 bg-white text-lg font-black dark:border-cyan-300/10 dark:bg-slate-900"
+              className="ui-icon-button"
             >
-              ←
+              <ArrowLeft size={20} aria-hidden="true" />
             </Link>
 
-            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-cyan-600 text-lg font-black text-white">
+            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-orange-700 to-cyan-700 text-lg font-black text-white">
               {detalhe?.outro.foto_perfil ? (
                 <img src={detalhe.outro.foto_perfil} alt="" className="h-full w-full object-cover" />
               ) : (
@@ -261,7 +262,7 @@ export default function ConversaPage({
               {detalhe?.negocio && (
                 <Link
                   href={`/negocio/${detalhe.negocio.id_negocio}`}
-                  className="link-underline truncate text-sm font-bold text-cyan-700 dark:text-cyan-300"
+                  className="ui-link-action inline-flex items-center truncate text-sm font-bold text-cyan-700 underline dark:text-cyan-300"
                 >
                   {detalhe.negocio.nome}
                 </Link>
@@ -272,14 +273,14 @@ export default function ConversaPage({
 
         <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-6 sm:px-6">
           {erro ? (
-            <div className="future-card my-auto rounded-3xl p-10 text-center">
-              <h2 className="text-2xl font-black text-red-600">Conversa indisponível</h2>
+            <div className="ui-card my-auto rounded-3xl p-10 text-center">
+              <h2 className="text-2xl font-black text-red-700 dark:text-red-300">Conversa indisponível</h2>
               <p className="mt-3 text-lg text-slate-600 dark:text-slate-300">
                 Não foi possível abrir esta conversa. Ela pode ter sido removida ou você não participa dela.
               </p>
               <Link
                 href="/mensagens"
-                className="press mt-6 inline-flex min-h-12 items-center rounded-2xl bg-orange-600 px-6 font-black text-white transition hover:bg-orange-700"
+                className="ui-button ui-button-primary ui-button-lg mt-6"
               >
                 Voltar para mensagens
               </Link>
@@ -300,7 +301,7 @@ export default function ConversaPage({
                       <div
                         className={`animate-pop max-w-[78%] rounded-3xl px-5 py-3 shadow-sm ${
                           minha
-                            ? "rounded-br-lg bg-orange-600 text-white"
+                            ? "rounded-br-lg bg-gradient-to-br from-orange-700 to-orange-800 text-white"
                             : "rounded-bl-lg future-card text-slate-900 dark:text-white"
                         }`}
                       >
@@ -332,7 +333,7 @@ export default function ConversaPage({
               <form
                 onSubmit={enviar}
                 aria-busy={enviando}
-                className="future-surface sticky bottom-4 mt-4 rounded-3xl p-3"
+                className="ui-card sticky bottom-4 mt-4 rounded-3xl p-3"
               >
                 <input
                   ref={arquivoRef}
@@ -344,7 +345,7 @@ export default function ConversaPage({
                 />
 
                 {previewImagem && imagemSelecionada && (
-                  <div className="mb-3 flex items-center gap-3 rounded-2xl border border-cyan-900/10 bg-white p-3 dark:border-cyan-300/10 dark:bg-slate-900">
+                  <div className="ui-card mb-3 flex items-center gap-3 rounded-2xl p-3">
                     <img
                       src={previewImagem}
                       alt="Prévia da imagem selecionada"
@@ -364,8 +365,9 @@ export default function ConversaPage({
                       }}
                       disabled={enviando}
                       aria-label="Remover imagem selecionada"
-                      className="press min-h-10 rounded-xl border border-red-200 px-3 text-sm font-black text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:hover:bg-red-950/40"
+                      className="ui-button ui-button-danger ui-button-sm"
                     >
+                      <Trash2 size={16} aria-hidden="true" />
                       Remover
                     </button>
                   </div>
@@ -384,12 +386,13 @@ export default function ConversaPage({
                     disabled={enviando}
                     aria-label="Selecionar imagem"
                     title="Selecionar imagem (até 5 MB)"
-                    className="press inline-flex min-h-12 flex-shrink-0 items-center rounded-2xl border border-cyan-900/10 bg-white px-4 font-black text-cyan-700 transition hover:bg-cyan-50 disabled:opacity-50 dark:border-cyan-300/10 dark:bg-slate-900 dark:text-cyan-300 dark:hover:bg-slate-800"
+                    className="ui-button ui-button-secondary flex-shrink-0"
                   >
+                    <ImagePlus size={18} aria-hidden="true" />
                     Imagem
                   </button>
 
-                  <label htmlFor="msg-texto" className="sr-only">
+                  <label htmlFor="msg-texto" className="ui-label sr-only">
                     Escreva sua mensagem
                   </label>
                   <textarea
@@ -409,17 +412,27 @@ export default function ConversaPage({
                     disabled={enviando}
                     rows={1}
                     placeholder="Escreva sua mensagem..."
-                    className="max-h-32 min-h-12 flex-1 resize-none rounded-2xl border border-cyan-900/10 bg-white px-4 py-3 text-base font-medium outline-none focus:border-cyan-600 disabled:opacity-60 dark:border-cyan-300/10 dark:bg-slate-900 dark:text-white"
+                    className="ui-textarea max-h-32 min-h-12 flex-1 resize-none disabled:opacity-60"
                   />
                   <button
                     type="submit"
                     disabled={enviando || (!texto.trim() && !imagemSelecionada)}
-                    className="press inline-flex min-h-12 items-center rounded-2xl bg-cyan-600 px-6 font-black text-white shadow-lg shadow-cyan-600/20 transition hover:bg-cyan-700 disabled:opacity-50"
+                    className="ui-button ui-button-accent"
                   >
-                    {enviando ? "Enviando..." : "Enviar"}
+                    {enviando ? (
+                      <>
+                        <span className="ui-spinner" aria-hidden="true" />
+                        Enviando...
+                      </>
+                    ) : (
+                      <>
+                        <Send size={18} aria-hidden="true" />
+                        Enviar
+                      </>
+                    )}
                   </button>
                 </div>
-                <p className="mt-2 px-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                <p className="ui-help mt-2 px-2">
                   Selecione imagens de até 5 MB. Você também pode enviar uma imagem com legenda.
                 </p>
               </form>

@@ -33,7 +33,7 @@ export default function SobrePage() {
       <section className="mx-auto max-w-6xl px-6 py-16">
         <div className="grid gap-8 md:grid-cols-2">
           <Reveal>
-            <div className="future-card hover-rise h-full rounded-3xl p-8">
+            <div className="ui-card h-full rounded-3xl p-8">
               <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-100 text-2xl font-black text-orange-600 dark:bg-slate-800">
                 🎯
               </div>
@@ -47,7 +47,7 @@ export default function SobrePage() {
           </Reveal>
 
           <Reveal delay={90}>
-            <div className="future-card hover-rise h-full rounded-3xl p-8">
+            <div className="ui-card h-full rounded-3xl p-8">
               <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-100 text-2xl font-black text-orange-600 dark:bg-slate-800">
                 🏪
               </div>
@@ -61,7 +61,7 @@ export default function SobrePage() {
           </Reveal>
 
           <Reveal delay={60}>
-            <div className="future-card hover-rise h-full rounded-3xl p-8">
+            <div className="ui-card h-full rounded-3xl p-8">
               <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-100 text-2xl font-black text-cyan-700 dark:bg-slate-800 dark:text-cyan-300">
                 💻
               </div>
@@ -75,7 +75,7 @@ export default function SobrePage() {
           </Reveal>
 
           <Reveal delay={150}>
-            <div className="future-card hover-rise h-full rounded-3xl p-8">
+            <div className="ui-card h-full rounded-3xl p-8">
               <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-100 text-2xl font-black text-cyan-700 dark:bg-slate-800 dark:text-cyan-300">
                 🎓
               </div>

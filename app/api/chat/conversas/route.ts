@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import prisma from "../../../lib/prisma"
 import { sessaoObrigatoria } from "../../../lib/auth"
+import { limitarRequisicao } from "../../../lib/rate-limit"
 
 // Lista as conversas do usuário logado (inbox)
 export async function GET(req: Request) {
@@ -57,6 +58,9 @@ export async function GET(req: Request) {
 
 // Abre (ou cria) uma conversa com o dono de um negócio
 export async function POST(req: Request) {
+  const bloqueio = limitarRequisicao(req, "abrir-conversa", 60, 60 * 60 * 1000)
+  if (bloqueio) return bloqueio
+
   try {
     const body = await req.json()
 

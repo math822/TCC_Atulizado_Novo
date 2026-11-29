@@ -2,9 +2,14 @@ import { NextResponse } from "next/server"
 import prisma from "../../../lib/prisma"
 import { validarCNPJ, opcoesCookieSessao } from "../../../lib/auth"
 import { criarCookieSessao } from "../../../lib/sessao"
+import { VERSOES_LEGAIS } from "../../../lib/legal"
+import { limitarRequisicao } from "../../../lib/rate-limit"
 import bcrypt from "bcryptjs"
 
 export async function POST(req: Request) {
+  const bloqueio = limitarRequisicao(req, "cadastro", 5, 60 * 60 * 1000)
+  if (bloqueio) return bloqueio
+
   try {
     const body = await req.json()
 
@@ -16,9 +21,23 @@ export async function POST(req: Request) {
       : null
     const tipo = body.tipo || "cliente"
 
-    if (!nome || !email || !senha) {
+    if (body.aceite_termos !== true || body.aceite_privacidade !== true) {
+      return NextResponse.json(
+        { error: "É necessário aceitar os Termos de Uso e a Política de Privacidade." },
+        { status: 400 }
+      )
+    }
+
+    if (!nome || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !senha) {
       return NextResponse.json(
         { error: "Preencha todos os campos obrigatórios" },
+        { status: 400 }
+      )
+    }
+
+    if (!telefone || ![10, 11].includes(telefone.replace(/\D/g, "").length)) {
+      return NextResponse.json(
+        { error: "Informe um telefone válido com DDD." },
         { status: 400 }
       )
     }
@@ -92,7 +111,14 @@ export async function POST(req: Request) {
         senha: senhaHash,
         telefone,
         tipo,
-        cnpj
+        cnpj,
+        consentimentos: {
+          create: {
+            politica_privacidade: VERSOES_LEGAIS.politica_privacidade,
+            termos_uso: VERSOES_LEGAIS.termos_uso,
+            aceito: true,
+          },
+        },
       }
     })
 

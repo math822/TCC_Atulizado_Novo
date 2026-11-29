@@ -166,7 +166,7 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
         </p>
         <Link
           href="/meus-agendamentos"
-          className="press mt-5 inline-flex min-h-12 items-center rounded-2xl bg-orange-600 px-5 font-black text-white transition hover:bg-orange-700"
+          className="ui-button ui-button-primary mt-5"
         >
           Ver meus agendamentos
         </Link>
@@ -192,14 +192,14 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
 
       <div className="mt-6 space-y-4">
         <div>
-          <label htmlFor="servico-agendamento" className="text-sm font-black">Serviço desejado</label>
+          <label htmlFor="servico-agendamento" className="ui-label">Serviço desejado</label>
           <select
             id="servico-agendamento"
             value={servico}
             onChange={(evento) => setServico(evento.target.value)}
             required
             disabled={!servicosDisponiveis.length}
-            className="mt-2 min-h-12 w-full rounded-2xl border border-cyan-900/15 bg-white px-4 text-base text-slate-900 outline-none transition focus:border-cyan-600 disabled:cursor-not-allowed disabled:opacity-60 dark:border-cyan-300/20 dark:bg-slate-900 dark:text-white"
+            className="ui-select mt-2"
           >
             <option value="">
               {servicosDisponiveis.length ? "Selecione um serviço" : "Nenhum serviço disponível"}
@@ -208,12 +208,16 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
           </select>
         </div>
 
-        {carregandoConfiguracao && <p className="text-sm font-semibold text-slate-500">Carregando opções de horário...</p>}
+        {carregandoConfiguracao && (
+          <p role="status" className="flex items-center gap-2 text-sm font-semibold text-slate-500 dark:text-slate-400">
+            <span className="ui-spinner text-orange-600" aria-hidden="true" /> Carregando opções de horário...
+          </p>
+        )}
         {erroHorarios && <p role="alert" className="text-sm font-semibold text-red-600">{erroHorarios}</p>}
 
         {configurada === true && (
           <div>
-            <label htmlFor="data-agendamento" className="text-sm font-black">Dia do atendimento</label>
+            <label htmlFor="data-agendamento" className="ui-label">Dia do atendimento</label>
             <input
               id="data-agendamento"
               type="date"
@@ -222,26 +226,28 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
               min={hoje}
               max={limite}
               required
-              className="mt-2 min-h-12 w-full rounded-2xl border border-cyan-900/15 bg-white px-4 text-base text-slate-900 outline-none transition focus:border-cyan-600 dark:border-cyan-300/20 dark:bg-slate-900 dark:text-white"
+              className="ui-input mt-2"
             />
             <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Escolha o dia para ver os horários livres.</p>
           </div>
         )}
 
         {configurada === true && data && carregandoHorarios && (
-          <p className="text-sm font-semibold text-slate-500">Carregando horários livres...</p>
+          <p role="status" className="flex items-center gap-2 text-sm font-semibold text-slate-500 dark:text-slate-400">
+            <span className="ui-spinner text-orange-600" aria-hidden="true" /> Carregando horários livres...
+          </p>
         )}
 
         {configurada === true && data && !carregandoHorarios && (
           <div>
-            <label htmlFor="horario-agendamento" className="text-sm font-black">Horário livre</label>
+            <label htmlFor="horario-agendamento" className="ui-label">Horário livre</label>
             {horarios.length ? (
               <select
                 id="horario-agendamento"
                 value={dataHora}
                 onChange={(evento) => setDataHora(evento.target.value)}
                 required
-                className="mt-2 min-h-12 w-full rounded-2xl border border-cyan-900/15 bg-white px-4 text-base text-slate-900 outline-none focus:border-cyan-600 dark:border-cyan-300/20 dark:bg-slate-900 dark:text-white"
+                className="ui-input mt-2"
               >
                 <option value="">Selecione um horário</option>
                 {horarios.map((item) => <option key={item.data_hora} value={item.data_hora}>{item.horario}</option>)}
@@ -254,7 +260,7 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
 
         {configurada === false && (
           <div>
-            <label htmlFor="data-hora-agendamento" className="text-sm font-black">Data e horário desejados</label>
+            <label htmlFor="data-hora-agendamento" className="ui-label">Data e horário desejados</label>
             <input
               id="data-hora-agendamento"
               type="datetime-local"
@@ -263,14 +269,14 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
               min={horarioMinimo}
               max={horarioMaximo}
               required
-              className="mt-2 min-h-12 w-full rounded-2xl border border-cyan-900/15 bg-white px-4 text-base text-slate-900 outline-none focus:border-cyan-600 dark:border-cyan-300/20 dark:bg-slate-900 dark:text-white"
+              className="ui-input mt-2"
             />
             <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">O empreendedor ainda não definiu intervalos fixos; ele confirmará ou recusará esta solicitação.</p>
           </div>
         )}
 
         <div>
-          <label htmlFor="observacoes-agendamento" className="text-sm font-black">
+          <label htmlFor="observacoes-agendamento" className="ui-label">
             Observações <span className="font-semibold text-slate-500 dark:text-slate-400">(opcional)</span>
           </label>
           <textarea
@@ -280,7 +286,7 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
             maxLength={1000}
             rows={3}
             placeholder="Conte algum detalhe que ajude o empreendedor a se preparar."
-            className="mt-2 w-full resize-y rounded-2xl border border-cyan-900/15 bg-white px-4 py-3 text-base text-slate-900 outline-none focus:border-cyan-600 dark:border-cyan-300/20 dark:bg-slate-900 dark:text-white"
+            className="ui-textarea mt-2"
           />
         </div>
       </div>
@@ -289,7 +295,7 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
         <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300" role="alert">
           <p>{erro}</p>
           {precisaLogin && (
-            <Link href={`/login?redirect=/negocio/${idNegocio}`} className="mt-2 inline-flex min-h-10 items-center font-black underline">Entrar na minha conta</Link>
+            <Link href={`/login?redirect=/negocio/${idNegocio}`} className="ui-link-action mt-2 inline-flex min-h-10 items-center font-black">Entrar na minha conta</Link>
           )}
         </div>
       )}
@@ -297,9 +303,9 @@ export default function AgendarServico({ idNegocio, nomeNegocio, servicos = [] }
       <button
         type="submit"
         disabled={enviando || carregando || configurada === null || Boolean(erroHorarios) || !servicosDisponiveis.length || !servico || !dataHora || (configurada === true && !horarios.length)}
-        className="press mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-orange-600 px-5 font-black text-white shadow-lg shadow-orange-600/20 transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="ui-button ui-button-primary ui-button-block mt-5"
       >
-        <Send size={18} aria-hidden="true" />
+        {enviando ? <span className="ui-spinner" aria-hidden="true" /> : <Send size={18} aria-hidden="true" />}
         {enviando ? "Enviando..." : "Solicitar horário"}
       </button>
     </form>

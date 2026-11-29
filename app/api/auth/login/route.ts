@@ -2,9 +2,13 @@ import { NextResponse } from "next/server"
 import prisma from "../../../lib/prisma"
 import { opcoesCookieSessao } from "../../../lib/auth"
 import { criarCookieSessao } from "../../../lib/sessao"
+import { limitarRequisicao } from "../../../lib/rate-limit"
 import bcrypt from "bcryptjs"
 
 export async function POST(req: Request) {
+  const bloqueio = limitarRequisicao(req, "login", 10, 15 * 60 * 1000)
+  if (bloqueio) return bloqueio
+
   try {
     const body = await req.json()
     const email = String(body.email || "").trim().toLowerCase()

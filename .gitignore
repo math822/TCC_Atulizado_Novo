@@ -26,7 +26,9 @@ android/app/build/
 android/build/
 android/local.properties
 android/capacitor.build.gradle
+android/keystore.properties
 *.apk
+!public/LaDaVendinha.apk
 *.aab
 *.keystore
 *.jks

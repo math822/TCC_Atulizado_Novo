@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { Pencil, Plus, RotateCw, ShoppingBag, Trash2 } from "lucide-react"
 import { useEffect, useState } from "react"
 import Navbar from "../../components/Navbar"
 import Footer from "../../components/Footer"
@@ -146,15 +147,12 @@ export default function ProdutosPage() {
     return true
   })
 
-  const campo =
-    "min-h-12 w-full rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 font-medium outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
-
   return (
     <main className="flex min-h-screen flex-col text-slate-950 dark:text-white">
       <Navbar />
 
       <div className="flex-1 px-4 py-10 sm:px-6">
-        <div className="future-card mx-auto max-w-5xl overflow-hidden rounded-[40px]">
+        <div className="future-card ui-card mx-auto max-w-5xl overflow-hidden rounded-[40px]">
 
           <div className="relative overflow-hidden border-b border-cyan-900/10 px-8 py-12 dark:border-cyan-300/10">
             <div className="future-grid pointer-events-none absolute inset-0" />
@@ -169,7 +167,10 @@ export default function ProdutosPage() {
           </div>
 
           {carregando ? (
-            <div role="status" className="p-10 text-center font-bold text-orange-600">Carregando produtos...</div>
+            <div role="status" className="flex items-center justify-center gap-3 p-10 text-center font-bold text-orange-700 dark:text-orange-300">
+              <span className="ui-spinner" aria-hidden="true" />
+              Carregando produtos...
+            </div>
           ) : erroNegocios ? (
             <div role="alert" className="p-10 text-center">
               <h2 className="text-3xl font-black text-red-700 dark:text-red-300">Não foi possível carregar seus negócios</h2>
@@ -178,21 +179,23 @@ export default function ProdutosPage() {
                 <button
                   type="button"
                   onClick={() => buscarNegocios(usuario.id_usuario)}
-                  className="press mt-6 rounded-2xl bg-cyan-700 px-6 py-3 font-black text-white transition hover:bg-cyan-800"
+                  className="ui-button ui-button-accent mt-6"
                 >
+                  <RotateCw size={17} aria-hidden="true" />
                   Tentar novamente
                 </button>
               )}
             </div>
           ) : negocios.length === 0 ? (
             <div className="p-10 text-center">
-              <h2 className="text-3xl font-black text-orange-600">
+              <h2 className="text-3xl font-black text-orange-700 dark:text-orange-300">
                 Você ainda não tem negócios cadastrados
               </h2>
               <Link
                 href="/cadastrar-negocio"
-                className="press mt-6 inline-block rounded-2xl bg-orange-600 px-6 py-3 font-bold text-white transition hover:bg-orange-700"
+                className="ui-button ui-button-primary mt-6"
               >
+                <Plus size={18} aria-hidden="true" />
                 Cadastrar negócio primeiro
               </Link>
             </div>
@@ -204,11 +207,11 @@ export default function ProdutosPage() {
                 <h2 className="text-2xl font-black">Novo produto</h2>
 
                 <div>
-                  <label className="mb-2 block font-bold text-slate-700 dark:text-slate-200" htmlFor="negocio">
+                  <label className="ui-label mb-2" htmlFor="negocio">
                     Negócio
                   </label>
                   <select
-                    id="negocio" required value={idNegocio} onChange={(e) => setIdNegocio(e.target.value)} className={campo}>
+                    id="negocio" required value={idNegocio} onChange={(e) => setIdNegocio(e.target.value)} className="ui-select">
                     {negocios.map((negocio) => (
                       <option key={negocio.id_negocio} value={negocio.id_negocio}>
                         {negocio.nome}
@@ -218,7 +221,7 @@ export default function ProdutosPage() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block font-bold text-slate-700 dark:text-slate-200" htmlFor="nome-do-produto-servico">
+                  <label className="ui-label mb-2" htmlFor="nome-do-produto-servico">
                     Nome do produto/serviço
                   </label>
                   <input
@@ -227,12 +230,12 @@ export default function ProdutosPage() {
                     value={nome}
                     onChange={(e) => setNome(e.target.value)}
                     placeholder="Ex: X-Burguer Especial"
-                    className={campo}
+                    className="ui-input"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-2 block font-bold text-slate-700 dark:text-slate-200" htmlFor="descricao">
+                  <label className="ui-label mb-2" htmlFor="descricao">
                     Descrição
                   </label>
                   <textarea
@@ -240,12 +243,12 @@ export default function ProdutosPage() {
                     value={descricao}
                     onChange={(e) => setDescricao(e.target.value)}
                     placeholder="Descreva o produto..."
-                    className={`${campo} h-28`}
+                    className="ui-textarea h-28"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-2 block font-bold text-slate-700 dark:text-slate-200" htmlFor="imagem-url-span-classname-font-nor">
+                  <label className="ui-label mb-2" htmlFor="imagem-url-span-classname-font-nor">
                     Imagem (URL) <span className="font-normal text-slate-400">— opcional</span>
                   </label>
                   <input
@@ -254,13 +257,13 @@ export default function ProdutosPage() {
                     value={imagem}
                     onChange={(e) => setImagem(e.target.value)}
                     placeholder="https://exemplo.com/foto.jpg"
-                    className={campo}
+                    className="ui-input"
                   />
                 </div>
 
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label className="mb-2 block font-bold text-slate-700 dark:text-slate-200" htmlFor="preco">
+                    <label className="ui-label mb-2" htmlFor="preco">
                       Preço
                     </label>
                     <input
@@ -271,28 +274,28 @@ export default function ProdutosPage() {
                       value={preco}
                       onChange={(e) => setPreco(e.target.value)}
                       placeholder="24.90"
-                      className={campo}
+                      className="ui-input"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-2 block font-bold text-slate-700 dark:text-slate-200" htmlFor="status">
+                    <label className="ui-label mb-2" htmlFor="status">
                       Status
                     </label>
                     <select
-                      id="status" value={status} onChange={(e) => setStatus(e.target.value)} className={campo}>
+                      id="status" value={status} onChange={(e) => setStatus(e.target.value)} className="ui-select">
                       <option value="disponivel">Disponível</option>
                       <option value="indisponivel">Indisponível</option>
                     </select>
                   </div>
                 </div>
 
-                <button className="press w-full rounded-2xl bg-orange-600 py-4 text-lg font-black text-white shadow-xl shadow-orange-600/20 transition hover:bg-orange-700">
+                <button type="submit" className="ui-button ui-button-primary ui-button-lg ui-button-block">
                   Cadastrar produto
                 </button>
 
                 {mensagem && (
-                  <p className="text-center font-bold text-orange-600">{mensagem}</p>
+                  <p role="status" className="text-center font-bold text-orange-700 dark:text-orange-300">{mensagem}</p>
                 )}
               </form>
 
@@ -301,7 +304,7 @@ export default function ProdutosPage() {
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-2xl font-black">
                     Meus produtos{" "}
-                    <span className="text-base font-bold text-slate-400">({produtos.length})</span>
+                    <span className="text-base font-bold text-slate-600 dark:text-slate-400">({produtos.length})</span>
                   </h2>
                 </div>
 
@@ -310,12 +313,14 @@ export default function ProdutosPage() {
                     value={busca}
                     onChange={(e) => setBusca(e.target.value)}
                     placeholder="Buscar produto..."
-                    className={`${campo} p-3`}
+                    aria-label="Buscar produto"
+                    className="ui-input"
                   />
                   <select
                     value={filtroNegocio}
                     onChange={(e) => setFiltroNegocio(e.target.value)}
-                    className={`${campo} p-3`}
+                    aria-label="Filtrar produtos por negócio"
+                    className="ui-select"
                   >
                     <option value="todos">Todos os negócios</option>
                     {negocios.map((n) => (
@@ -325,7 +330,10 @@ export default function ProdutosPage() {
                 </div>
 
                 {carregando ? (
-                  <p role="status" className="py-10 text-center font-bold text-orange-600">Carregando produtos...</p>
+                  <p role="status" className="flex items-center justify-center gap-3 py-10 text-center font-bold text-orange-700 dark:text-orange-300">
+                    <span className="ui-spinner" aria-hidden="true" />
+                    Carregando produtos...
+                  </p>
                 ) : erro ? (
                   <div role="alert" className="rounded-3xl border border-red-200 bg-red-50 p-8 text-center dark:border-red-900 dark:bg-red-950/30">
                     <p className="font-bold text-red-700 dark:text-red-300">Não foi possível carregar os produtos.</p>
@@ -333,15 +341,16 @@ export default function ProdutosPage() {
                       <button
                         type="button"
                         onClick={() => buscarProdutos(usuario.id_usuario)}
-                        className="mt-4 rounded-2xl bg-cyan-700 px-5 py-3 font-black text-white transition hover:bg-cyan-800"
+                        className="ui-button ui-button-accent ui-button-sm mt-4"
                       >
+                        <RotateCw size={16} aria-hidden="true" />
                         Tentar novamente
                       </button>
                     )}
                   </div>
                 ) : produtosFiltrados.length === 0 ? (
                   <div className="rounded-3xl border border-dashed border-cyan-900/20 p-10 text-center dark:border-cyan-300/20">
-                    <p className="text-4xl">🛒</p>
+                    <ShoppingBag size={42} className="mx-auto text-orange-500" aria-hidden="true" />
                     <p className="mt-3 font-bold text-slate-500 dark:text-slate-400">
                       {produtos.length === 0
                         ? "Você ainda não cadastrou produtos."
@@ -353,7 +362,7 @@ export default function ProdutosPage() {
                     {produtosFiltrados.map((p) => (
                       <li
                         key={p.id_produto}
-                        className="flex items-center gap-4 rounded-2xl border border-cyan-900/10 bg-white/70 p-3 dark:border-cyan-300/10 dark:bg-slate-800/60"
+                        className="ui-card flex items-center gap-4 rounded-2xl bg-white/70 p-3 dark:bg-slate-800/60"
                       >
                         <div className="h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-orange-100 to-cyan-100 dark:from-slate-700 dark:to-slate-600">
                           {p.imagem ? (
@@ -367,7 +376,9 @@ export default function ProdutosPage() {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center text-2xl">🛒</div>
+                            <div className="flex h-full w-full items-center justify-center text-orange-700 dark:text-orange-300">
+                              <ShoppingBag size={28} aria-hidden="true" />
+                            </div>
                           )}
                         </div>
 
@@ -375,11 +386,11 @@ export default function ProdutosPage() {
                           <p className="truncate font-black">{p.nome}</p>
                           <p className="truncate text-sm text-slate-500 dark:text-slate-400">
                             {nomeNegocio(p.id_negocio)} ·{" "}
-                            <span className={p.status === "disponivel" ? "text-green-600 dark:text-green-400" : "text-red-500"}>
+                            <span className={`ui-chip min-h-0 px-2 py-1 text-xs ${p.status === "disponivel" ? "text-green-700 dark:text-green-300" : "text-red-700 dark:text-red-300"}`}>
                               {p.status === "disponivel" ? "Disponível" : "Indisponível"}
                             </span>
                           </p>
-                          <p className="font-black text-orange-600">
+                          <p className="font-black text-orange-700 dark:text-orange-300">
                             {moedaBR(p.preco)}
                           </p>
                         </div>
@@ -387,15 +398,17 @@ export default function ProdutosPage() {
                         <div className="flex flex-shrink-0 flex-col gap-2">
                           <Link
                             href={`/editar-produto/${p.id_produto}`}
-                            className="press rounded-xl bg-cyan-600 px-3 py-2 text-center text-sm font-black text-white transition hover:bg-cyan-700"
+                            className="ui-button ui-button-accent ui-button-sm"
                           >
+                            <Pencil size={15} aria-hidden="true" />
                             Editar
                           </Link>
                           <button
                             type="button"
                             onClick={() => apagarProduto(p.id_produto)}
-                            className="press rounded-xl bg-red-500 px-3 py-2 text-sm font-black text-white transition hover:bg-red-600"
+                            className="ui-button ui-button-danger ui-button-sm"
                           >
+                            <Trash2 size={15} aria-hidden="true" />
                             Apagar
                           </button>
                         </div>

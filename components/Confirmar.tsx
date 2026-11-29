@@ -22,6 +22,7 @@ export function confirmar(opcao: OpcaoConfirmacao): Promise<boolean> {
 export default function Confirmar() {
   const [opcao, setOpcao] = useState<OpcaoConfirmacao | null>(null)
   const resolver = useRef<((valor: boolean) => void) | null>(null)
+  const dialogoRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     abrirDialogo = (novaOpcao) =>
@@ -44,12 +45,37 @@ export default function Confirmar() {
   useEffect(() => {
     if (!opcao) return
 
+    const focoAnterior = document.activeElement as HTMLElement | null
+    const dialogo = dialogoRef.current
+    const focaveis = dialogo?.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')
+    const cancelar = dialogo?.querySelector<HTMLElement>('[data-cancelar]')
+    ;(cancelar || focaveis?.[0])?.focus()
+
     function aoTeclar(e: KeyboardEvent) {
-      if (e.key === "Escape") responder(false)
+      if (e.key === "Escape") {
+        responder(false)
+        return
+      }
+
+      if (e.key !== "Tab" || !focaveis?.length) return
+
+      const primeiro = focaveis[0]
+      const ultimo = focaveis[focaveis.length - 1]
+
+      if (e.shiftKey && document.activeElement === primeiro) {
+        e.preventDefault()
+        ultimo.focus()
+      } else if (!e.shiftKey && document.activeElement === ultimo) {
+        e.preventDefault()
+        primeiro.focus()
+      }
     }
 
     document.addEventListener("keydown", aoTeclar)
-    return () => document.removeEventListener("keydown", aoTeclar)
+    return () => {
+      document.removeEventListener("keydown", aoTeclar)
+      focoAnterior?.focus()
+    }
   }, [opcao])
 
   if (!opcao) return null
@@ -59,28 +85,29 @@ export default function Confirmar() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirmar-titulo"
+      aria-describedby="confirmar-texto"
       onClick={() => responder(false)}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+      className="ui-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4"
     >
       <div
+        ref={dialogoRef}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-3xl border border-cyan-900/10 bg-white p-7 shadow-2xl dark:border-cyan-300/10 dark:bg-slate-900"
+        className="ui-modal w-full max-w-md rounded-3xl p-7"
       >
         <h2 id="confirmar-titulo" className="text-2xl font-black text-slate-950 dark:text-white">
           {opcao.titulo}
         </h2>
 
-        <p className="mt-3 leading-relaxed text-slate-600 dark:text-slate-300">{opcao.texto}</p>
+        <p id="confirmar-texto" className="mt-3 leading-relaxed text-slate-600 dark:text-slate-300">{opcao.texto}</p>
 
         <div className="mt-7 flex flex-wrap gap-3">
           <button
             type="button"
-            autoFocus
             onClick={() => responder(true)}
             className={
               opcao.perigoso
-                ? "press min-h-12 flex-1 rounded-2xl bg-red-600 px-5 font-black text-white shadow-lg shadow-red-600/20 transition hover:bg-red-700"
-                : "press min-h-12 flex-1 rounded-2xl bg-orange-600 px-5 font-black text-white shadow-lg shadow-orange-600/20 transition hover:bg-orange-700"
+                ? "ui-button ui-button-danger flex-1"
+                : "ui-button ui-button-primary flex-1"
             }
           >
             {opcao.rotuloConfirmar || "Confirmar"}
@@ -88,8 +115,9 @@ export default function Confirmar() {
 
           <button
             type="button"
+            data-cancelar
             onClick={() => responder(false)}
-            className="press min-h-12 rounded-2xl border-2 border-cyan-900/10 px-5 font-bold text-slate-700 transition hover:bg-slate-50 dark:border-cyan-300/10 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="ui-button ui-button-secondary"
           >
             Cancelar
           </button>

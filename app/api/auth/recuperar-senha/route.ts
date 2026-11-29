@@ -1,65 +1,105 @@
 import { NextResponse } from "next/server"
-import bcrypt from "bcryptjs"
+import crypto from "crypto"
 
 import prisma from "../../../lib/prisma"
+import { limitarRequisicao } from "../../../lib/rate-limit"
 
-// Recuperação sem e-mail: a conta é reaberta provando dois dados que só o dono sabe
-// (email + telefone cadastrado). Não há serviço de SMTP configurado no projeto.
+function hashToken(token: string) {
+  return crypto.createHash("sha256").update(token).digest("hex")
+}
+
+function escaparHtml(valor: string) {
+  const entidades: Record<string, string> = {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }
+  return valor.replace(/[&<>"']/g, (caractere) => entidades[caractere] || caractere)
+}
+
 export async function POST(req: Request) {
+  const bloqueio = limitarRequisicao(req, "recuperar-senha", 5, 60 * 60 * 1000)
+  if (bloqueio) return bloqueio
+
   try {
     const body = await req.json()
-
     const email = String(body.email || "").trim().toLowerCase()
-    const telefone = String(body.telefone || "").replace(/\D/g, "")
-    const novaSenha = String(body.novaSenha || "")
 
-    if (!email || !telefone || !novaSenha) {
-      return NextResponse.json(
-        { error: "Preencha email, telefone e a nova senha." },
-        { status: 400 }
-      )
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json({ error: "Informe um e-mail válido." }, { status: 400 })
     }
 
-    if (novaSenha.length < 6) {
+    const apiKey = process.env.RESEND_API_KEY
+    const remetente = process.env.EMAIL_FROM
+    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL
+      || (process.env.NODE_ENV === "production" ? null : "http://localhost:3000")
+
+    if (!apiKey || !remetente || !baseUrl) {
       return NextResponse.json(
-        { error: "A nova senha precisa ter pelo menos 6 caracteres." },
-        { status: 400 }
+        { error: "O envio de e-mails de recuperação está temporariamente indisponível." },
+        { status: 503 }
       )
     }
 
     const usuario = await prisma.usuario.findUnique({
-      where: { email }
+      where: { email },
+      select: { id_usuario: true, nome: true },
     })
 
-    const telefoneCadastrado = usuario?.telefone ? usuario.telefone.replace(/\D/g, "") : ""
+    if (usuario) {
+      const token = crypto.randomBytes(32).toString("base64url")
+      const agora = new Date()
 
-    // Mesma resposta nos dois casos para não revelar quais e-mails existem na base.
-    if (!usuario || !telefoneCadastrado || telefoneCadastrado !== telefone) {
-      return NextResponse.json(
-        { error: "Email e telefone não conferem com uma conta cadastrada." },
-        { status: 401 }
-      )
+      await prisma.$transaction(async (tx) => {
+        await tx.tokenRedefinicaoSenha.deleteMany({
+          where: { expira_em: { lt: agora } },
+        })
+
+        await tx.tokenRedefinicaoSenha.updateMany({
+          where: { id_usuario: usuario.id_usuario, usado_em: null },
+          data: { usado_em: agora },
+        })
+
+        await tx.tokenRedefinicaoSenha.create({
+          data: {
+            id_usuario: usuario.id_usuario,
+            token_hash: hashToken(token),
+            expira_em: new Date(agora.getTime() + 60 * 60 * 1000),
+          },
+        })
+      })
+
+      const link = new URL("/redefinir-senha", baseUrl)
+      link.searchParams.set("token", token)
+      const nome = usuario.nome.split(" ")[0]
+
+      const envio = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: remetente,
+          to: [email],
+          subject: "Redefinição de senha - Lá da Vendinha",
+          text: `Olá, ${nome}. Use este link para redefinir sua senha: ${link.toString()}. O link expira em 1 hora. Se você não solicitou, ignore esta mensagem.`,
+          html: `<p>Olá, ${escaparHtml(nome)}.</p><p>Use o link abaixo para redefinir sua senha. Ele expira em 1 hora.</p><p><a href="${escaparHtml(link.toString())}">Redefinir minha senha</a></p><p>Se você não solicitou esta alteração, ignore esta mensagem.</p>`,
+        }),
+      })
+
+      if (!envio.ok) {
+        console.error("ERRO AO ENVIAR EMAIL DE RECUPERAÇÃO:", envio.status)
+      }
     }
 
-    await prisma.usuario.update({
-      where: { id_usuario: usuario.id_usuario },
-      data: {
-        senha: await bcrypt.hash(novaSenha, 10),
-        sessao_versao: { increment: 1 }
-      }
+    return NextResponse.json({
+      message: "Se o e-mail estiver cadastrado, enviaremos um link de redefinição válido por 1 hora.",
     })
-
-    const resposta = NextResponse.json({
-      message: "Senha redefinida. Faça login com a nova senha."
-    })
-    resposta.cookies.set("usuario", "", { path: "/", maxAge: 0 })
-    return resposta
   } catch (error) {
-    console.log("ERRO RECUPERAR SENHA:", error)
-
-    return NextResponse.json(
-      { error: "Erro ao redefinir a senha" },
-      { status: 500 }
-    )
+    console.error("ERRO AO SOLICITAR RECUPERAÇÃO DE SENHA:", error)
+    return NextResponse.json({ error: "Erro ao solicitar recuperação de senha." }, { status: 500 })
   }
 }

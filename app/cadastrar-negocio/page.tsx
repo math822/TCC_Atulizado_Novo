@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { MapPin, Store } from "lucide-react"
 import { useEffect, useState } from "react"
 import Navbar from "../../components/Navbar"
 import Footer from "../../components/Footer"
@@ -233,13 +234,13 @@ export default function CadastrarNegocio() {
       <Navbar />
 
       <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-12 sm:px-6">
-        <div className="future-card overflow-hidden rounded-[40px]">
+        <div className="future-card ui-card overflow-hidden rounded-[40px]">
           <div className="relative overflow-hidden border-b border-cyan-900/10 px-10 py-12 dark:border-cyan-300/10">
             <div className="future-grid pointer-events-none absolute inset-0" />
             <div className="pointer-events-none absolute -right-20 -top-10 h-64 w-64 rounded-full bg-orange-400/20 blur-3xl" />
             <div className="relative flex items-center gap-4">
-              <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-orange-500 to-cyan-600 text-5xl text-white">
-                🏪
+              <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-orange-500 to-cyan-600 text-white">
+                <Store size={40} aria-hidden="true" />
               </div>
 
               <div>
@@ -255,7 +256,7 @@ export default function CadastrarNegocio() {
         {!usuario && (
           <div className="m-10 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 rounded-2xl p-5 font-bold">
             Você precisa estar logado para cadastrar um negócio.
-            <Link href="/login?redirect=/cadastrar-negocio" className="ml-2 underline">
+            <Link href="/login?redirect=/cadastrar-negocio" className="ui-button ui-button-secondary ui-button-sm ml-2">
               Entrar agora
             </Link>
           </div>
@@ -263,7 +264,7 @@ export default function CadastrarNegocio() {
 
         <form onSubmit={cadastrarNegocio} className="p-10 space-y-6">
           <div>
-            <label className="font-bold text-gray-700 dark:text-gray-200" htmlFor="fotos-do-negocio">Fotos do negócio</label>
+            <label className="ui-label" htmlFor="fotos-do-negocio">Fotos do negócio</label>
             <input
               id="fotos-do-negocio"
               type="file"
@@ -274,13 +275,13 @@ export default function CadastrarNegocio() {
                 setImagens(arquivos)
                 setPreviews(arquivos.map((arquivo) => URL.createObjectURL(arquivo)))
               }}
-              className="w-full mt-2 rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 min-h-12 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
+              className="ui-file-input mt-2"
             />
 
             {previews.length > 0 && (
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 {previews.map((preview, indice) => (
-                  <div key={preview} className="overflow-hidden rounded-2xl border border-cyan-900/10 dark:border-cyan-300/10">
+                  <div key={preview} className="ui-card overflow-hidden rounded-2xl">
                     <img src={preview} alt={`Preview ${indice + 1}`} className="aspect-[4/3] w-full object-cover" />
                     <p className="bg-white p-2 text-center text-xs font-bold dark:bg-slate-900">{indice === 0 ? "Capa" : `Foto ${indice + 1}`}</p>
                   </div>
@@ -290,19 +291,19 @@ export default function CadastrarNegocio() {
           </div>
 
           <div>
-            <label className="font-bold text-gray-700 dark:text-gray-200" htmlFor="nome-do-negocio">Nome do negócio</label>
+            <label className="ui-label" htmlFor="nome-do-negocio">Nome do negócio</label>
             <input
               id="nome-do-negocio"
               required
               value={nome}
               onChange={(e) => setNome(e.target.value)}
               placeholder="Ex: Lanche do Zé"
-              className="w-full mt-2 rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 min-h-12 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
+              className="ui-input mt-2 font-medium"
             />
           </div>
 
           <div>
-            <label className="font-bold text-gray-700 dark:text-gray-200" htmlFor="categoria-do-negocio">Categoria do negócio</label>
+            <label className="ui-label" htmlFor="categoria-do-negocio">Categoria do negócio</label>
             <select
               id="categoria-do-negocio"
               required
@@ -313,7 +314,7 @@ export default function CadastrarNegocio() {
                 const novaCategoria = categorias.find((categoria) => categoria.id_categoria === novoId)
                 if (!categoriaPermiteAgendamento(novaCategoria?.nome)) setAgendamentoAtivo(false)
               }}
-              className="w-full mt-2 rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 min-h-12 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
+              className="ui-select mt-2 font-medium"
             >
               <option value="">Selecione uma categoria</option>
               {categorias.map((categoria) => (
@@ -325,12 +326,12 @@ export default function CadastrarNegocio() {
           </div>
 
           {permiteAgendamento && (
-            <label className="flex cursor-pointer items-start gap-4 rounded-2xl border border-cyan-900/10 bg-cyan-50/60 p-5 dark:border-cyan-300/10 dark:bg-cyan-950/20">
+            <label className="ui-choice cursor-pointer items-start">
               <input
                 type="checkbox"
                 checked={agendamentoAtivo}
                 onChange={(e) => setAgendamentoAtivo(e.target.checked)}
-                className="mt-1 h-5 w-5 flex-shrink-0 accent-orange-600"
+                className="ui-check mt-1"
               />
               <span>
                 <span className="block font-black text-slate-900 dark:text-white">Atendimento com hora marcada</span>
@@ -342,20 +343,20 @@ export default function CadastrarNegocio() {
           )}
 
           <div>
-            <label className="font-bold text-gray-700 dark:text-gray-200" htmlFor="descricao">Descrição</label>
+            <label className="ui-label" htmlFor="descricao">Descrição</label>
             <textarea
               id="descricao"
               required
               value={descricao}
               onChange={(e) => setDescricao(e.target.value)}
               placeholder="Fale sobre seu negócio..."
-              className="w-full mt-2 rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white h-36"
+              className="ui-textarea mt-2 h-36 font-medium"
             />
           </div>
 
           <div className="grid md:grid-cols-2 gap-5">
             <div>
-              <label className="font-bold text-gray-700 dark:text-gray-200" htmlFor="telefone">Telefone</label>
+              <label className="ui-label" htmlFor="telefone">Telefone</label>
               <input
                 id="telefone"
                 required
@@ -364,12 +365,12 @@ export default function CadastrarNegocio() {
                 onChange={(e) => setTelefone(formatarTelefone(e.target.value))}
                 placeholder="(19) 99999-9999"
                 maxLength={15}
-                className="w-full mt-2 rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 min-h-12 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
+                className="ui-input mt-2 font-medium"
               />
             </div>
 
             <div>
-              <label className="font-bold text-gray-700 dark:text-gray-200" htmlFor="chave-pix">Chave Pix</label>
+              <label className="ui-label" htmlFor="chave-pix">Chave Pix</label>
               <input
                 id="chave-pix"
                 type="text"
@@ -377,31 +378,32 @@ export default function CadastrarNegocio() {
                 onChange={(e) => setChavePix(e.target.value)}
                 placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória"
                 maxLength={120}
-                className="w-full mt-2 rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 min-h-12 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
+                className="ui-input mt-2 font-medium"
               />
             </div>
 
             <div>
-              <label className="font-bold text-gray-700 dark:text-gray-200" htmlFor="horario-de-funcionamento">Horário de funcionamento</label>
+              <label className="ui-label" htmlFor="horario-de-funcionamento">Horário de funcionamento</label>
               <input
                 id="horario-de-funcionamento"
                 value={horario}
                 onChange={(e) => setHorario(e.target.value)}
                 placeholder="Ex: Segunda a sábado, 10h às 22h"
-                className="w-full mt-2 rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 min-h-12 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
+                className="ui-input mt-2 font-medium"
               />
             </div>
           </div>
 
           <div className="border-t border-cyan-900/10 pt-8 dark:border-cyan-300/10">
-            <h2 className="text-3xl font-black text-orange-600 flex items-center gap-3">
-              📍 Endereço do negócio
+            <h2 className="flex items-center gap-3 text-3xl font-black text-orange-700 dark:text-orange-300">
+              <MapPin size={28} aria-hidden="true" />
+              Endereço do negócio
             </h2>
           </div>
 
           <div className="grid md:grid-cols-2 gap-5">
             <div>
-              <label className="font-bold text-gray-700 dark:text-gray-200 text-sm" htmlFor="cep">CEP</label>
+              <label className="ui-label" htmlFor="cep">CEP</label>
               <input
                 id="cep"
                 required
@@ -410,12 +412,12 @@ export default function CadastrarNegocio() {
                 onChange={(e) => buscarCep(e.target.value)}
                 placeholder="00000-000"
                 maxLength={9}
-                className="w-full mt-1 rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 min-h-12 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
+                className="ui-input mt-1 font-medium"
               />
             </div>
 
             <div>
-              <label className="font-bold text-gray-700 dark:text-gray-200 text-sm" htmlFor="numero">Número</label>
+              <label className="ui-label" htmlFor="numero">Número</label>
               <input
                 id="numero"
                 required
@@ -423,37 +425,37 @@ export default function CadastrarNegocio() {
                 value={numero}
                 onChange={(e) => setNumero(apenasNumeros(e.target.value))}
                 placeholder="Ex: 123"
-                className="w-full mt-1 rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 min-h-12 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
+                className="ui-input mt-1 font-medium"
               />
             </div>
 
             <div>
-              <label className="font-bold text-gray-700 dark:text-gray-200 text-sm" htmlFor="rua">Rua</label>
+              <label className="ui-label" htmlFor="rua">Rua</label>
               <input
                 id="rua"
                 required
                 value={rua}
                 onChange={(e) => setRua(e.target.value)}
                 placeholder="Rua"
-                className="w-full mt-1 rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 min-h-12 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
+                className="ui-input mt-1 font-medium"
               />
             </div>
 
             <div>
-              <label className="font-bold text-gray-700 dark:text-gray-200 text-sm" htmlFor="bairro">Bairro</label>
+              <label className="ui-label" htmlFor="bairro">Bairro</label>
               <input
                 id="bairro"
                 required
                 value={bairro}
                 onChange={(e) => setBairro(e.target.value)}
                 placeholder="Bairro"
-                className="w-full mt-1 rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 min-h-12 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
+                className="ui-input mt-1 font-medium"
               />
             </div>
 
             {/* Select Dinâmico de Estado (IBGE) */}
             <div>
-              <label className="font-bold text-gray-700 dark:text-gray-200 text-sm" htmlFor="estado">Estado</label>
+              <label className="ui-label" htmlFor="estado">Estado</label>
               <select
                 id="estado"
                 required
@@ -462,7 +464,7 @@ export default function CadastrarNegocio() {
                   setEstado(e.target.value)
                   setCidade("") // Reseta a cidade ao trocar o estado manualmente
                 }}
-                className="w-full mt-1 rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 min-h-12 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
+                className="ui-select mt-1 font-medium"
               >
                 <option value="">Selecione o Estado</option>
                 {estadosIBGE.map((est) => (
@@ -475,14 +477,14 @@ export default function CadastrarNegocio() {
 
             {/* Select Dinâmico de Cidade (IBGE) */}
             <div>
-              <label className="font-bold text-gray-700 dark:text-gray-200 text-sm" htmlFor="cidade">Cidade</label>
+              <label className="ui-label" htmlFor="cidade">Cidade</label>
               <select
                 id="cidade"
                 required
                 value={cidade}
                 onChange={(e) => setCidade(e.target.value)}
                 disabled={!estado}
-                className="w-full mt-1 rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 min-h-12 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white disabled:bg-gray-100 dark:disabled:bg-slate-900"
+                className="ui-select mt-1 font-medium disabled:bg-gray-100 dark:disabled:bg-slate-900"
               >
                 <option value="">
                   {estado ? "Selecione a Cidade" : "Selecione um Estado primeiro"}
@@ -496,13 +498,15 @@ export default function CadastrarNegocio() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-cyan-900/10 bg-cyan-50/60 p-5 dark:border-cyan-300/10 dark:bg-cyan-950/20">
+          <div className="ui-card rounded-2xl bg-cyan-50/60 p-5 dark:bg-cyan-950/20">
             <button
               type="button"
               onClick={localizarNoMapa}
               disabled={buscandoMapa || !rua || !cidade}
-              className="press rounded-2xl bg-cyan-700 px-5 py-3 font-black text-white transition hover:bg-cyan-800 disabled:opacity-50"
+              className="ui-button ui-button-accent"
+              aria-busy={buscandoMapa}
             >
+              {buscandoMapa && <span className="ui-spinner" aria-hidden="true" />}
               {buscandoMapa ? "Localizando..." : "Localizar no mapa"}
             </button>
             <p className="mt-3 text-sm font-bold text-slate-600 dark:text-slate-300">
@@ -511,14 +515,17 @@ export default function CadastrarNegocio() {
           </div>
 
           <button
+            type="submit"
             disabled={carregando || !usuario}
-            className="press w-full rounded-2xl bg-orange-600 py-5 text-xl font-black text-white shadow-xl shadow-orange-600/20 transition hover:bg-orange-700 disabled:bg-gray-400"
+            className="ui-button ui-button-primary ui-button-lg ui-button-block"
+            aria-busy={carregando}
           >
+            {carregando && <span className="ui-spinner" aria-hidden="true" />}
             {carregando ? "Cadastrando..." : "Cadastrar negócio"}
           </button>
 
           {mensagem && (
-            <p className="text-center font-bold text-orange-700">
+            <p role="status" className="text-center font-bold text-orange-700 dark:text-orange-300">
               {mensagem}
             </p>
           )}

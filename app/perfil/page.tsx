@@ -1,7 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useState } from "react"
+import { AlertTriangle, ArrowRight, Heart, LogOut, MessageCircle, Trash2 } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 import Navbar from "../../components/Navbar"
 import Footer from "../../components/Footer"
@@ -23,6 +24,7 @@ export default function PerfilPage() {
     // Estados para o processo de exclusão de conta
     const [mostrarModalDelete, setMostrarModalDelete] = useState(false)
     const [deletando, setDeletando] = useState(false)
+    const modalDeleteRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
         const salvo = localStorage.getItem("usuario")
@@ -41,6 +43,41 @@ export default function PerfilPage() {
         buscarNegocios(usuarioLogado.id_usuario)
         buscarFavoritos(usuarioLogado.id_usuario)
     }, [])
+
+    useEffect(() => {
+        if (!mostrarModalDelete) return
+
+        const focoAnterior = document.activeElement as HTMLElement | null
+        const modal = modalDeleteRef.current
+        const focaveis = modal?.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')
+        focaveis?.[0]?.focus()
+
+        function aoTeclar(evento: KeyboardEvent) {
+            if (evento.key === "Escape" && !deletando) {
+                setMostrarModalDelete(false)
+                return
+            }
+
+            if (evento.key !== "Tab" || !focaveis?.length) return
+
+            const primeiro = focaveis[0]
+            const ultimo = focaveis[focaveis.length - 1]
+
+            if (evento.shiftKey && document.activeElement === primeiro) {
+                evento.preventDefault()
+                ultimo.focus()
+            } else if (!evento.shiftKey && document.activeElement === ultimo) {
+                evento.preventDefault()
+                primeiro.focus()
+            }
+        }
+
+        document.addEventListener("keydown", aoTeclar)
+        return () => {
+            document.removeEventListener("keydown", aoTeclar)
+            focoAnterior?.focus()
+        }
+    }, [mostrarModalDelete, deletando])
 
     async function buscarNegocios(id_usuario: string) {
         const resposta = await fetch("/api/meus-negocios", {
@@ -175,7 +212,7 @@ export default function PerfilPage() {
 
             <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6">
 
-                <section className="future-card overflow-hidden rounded-[45px]">
+                <section className="future-card ui-card overflow-hidden rounded-[45px]">
                     <div className="animate-gradient relative overflow-hidden bg-gradient-to-br from-slate-950 via-cyan-950 to-slate-900 px-10 py-14 text-white">
                         <div className="pointer-events-none absolute -right-20 -top-10 h-72 w-72 rounded-full bg-orange-400/20 blur-3xl" />
 
@@ -196,7 +233,7 @@ export default function PerfilPage() {
                             </div>
 
                             <div className="flex-1 text-center lg:text-left">
-                                <p className="mb-4 inline-block rounded-2xl bg-white/15 px-5 py-2 font-black capitalize">
+                                <p className="ui-chip mb-4 inline-block border-white/20 bg-white/15 capitalize text-white shadow-none">
                                     {usuario.tipo}
                                 </p>
 
@@ -210,8 +247,11 @@ export default function PerfilPage() {
 
                                 <div className="mt-8 flex flex-wrap justify-center gap-4 lg:justify-start">
                                     <button
+                                        type="button"
                                         onClick={() => setEditarAberto(!editarAberto)}
-                                        className="press rounded-2xl bg-white px-6 py-4 font-black text-slate-900 shadow-lg transition hover:bg-slate-100"
+                                        aria-expanded={editarAberto}
+                                        aria-controls={editarAberto ? "editar-dados-conta" : undefined}
+                                        className="ui-button ui-button-primary"
                                     >
                                         {editarAberto ? "Fechar edição" : "Editar perfil"}
                                     </button>
@@ -219,7 +259,7 @@ export default function PerfilPage() {
                                     {usuario.tipo === "empreendedor" && (
                                         <Link
                                             href="/dashboard"
-                                            className="press rounded-2xl bg-white/15 px-6 py-4 font-black transition hover:bg-white/25"
+                                            className="ui-button ui-button-secondary"
                                         >
                                             Dashboard
                                         </Link>
@@ -228,7 +268,7 @@ export default function PerfilPage() {
                                     {usuario.tipo === "cliente" && (
                                         <Link
                                             href="/meus-agendamentos"
-                                            className="press rounded-2xl bg-white/15 px-6 py-4 font-black transition hover:bg-white/25"
+                                            className="ui-button ui-button-secondary"
                                         >
                                             Meus agendamentos
                                         </Link>
@@ -237,7 +277,7 @@ export default function PerfilPage() {
                                     {usuario.tipo === "empreendedor" && (
                                         <Link
                                             href="/dashboard/agendamentos"
-                                            className="press rounded-2xl bg-white/15 px-6 py-4 font-black transition hover:bg-white/25"
+                                            className="ui-button ui-button-secondary"
                                         >
                                             Agenda de atendimentos
                                         </Link>
@@ -245,16 +285,19 @@ export default function PerfilPage() {
 
                                     <Link
                                         href="/mensagens"
-                                        className="press rounded-2xl bg-white/15 px-6 py-4 font-black transition hover:bg-white/25"
+                                        className="ui-button ui-button-secondary"
                                     >
-                                        💬 Mensagens
+                                        <MessageCircle size={18} aria-hidden="true" />
+                                        Mensagens
                                     </Link>
 
                                     <button
+                                        type="button"
                                         onClick={sairDaConta}
-                                        className="press rounded-2xl bg-red-500/20 px-6 py-4 font-black text-white transition hover:bg-red-500/40"
+                                        className="ui-button ui-button-danger"
                                     >
-                                        🚪 Sair
+                                        <LogOut size={18} aria-hidden="true" />
+                                        Sair
                                     </button>
                                 </div>
                             </div>
@@ -263,29 +306,29 @@ export default function PerfilPage() {
                     </div>
 
                     <div className="grid gap-6 p-8 md:grid-cols-3">
-                        <div className="rounded-3xl bg-cyan-500/10 p-6">
+                        <div className="ui-card rounded-3xl bg-cyan-500/10 p-6">
                             <p className="font-bold text-slate-600 dark:text-slate-300">
                                 Meus negócios
                             </p>
-                            <h2 className="mt-2 text-5xl font-black text-orange-600">
+                            <h2 className="mt-2 text-5xl font-black text-orange-700 dark:text-orange-300">
                                 {negocios.length}
                             </h2>
                         </div>
 
-                        <div className="rounded-3xl bg-cyan-500/10 p-6">
+                        <div className="ui-card rounded-3xl bg-cyan-500/10 p-6">
                             <p className="font-bold text-slate-600 dark:text-slate-300">
                                 Favoritos
                             </p>
-                            <h2 className="mt-2 text-5xl font-black text-red-500">
+                            <h2 className="mt-2 text-5xl font-black text-red-600 dark:text-red-300">
                                 {favoritos.length}
                             </h2>
                         </div>
 
-                        <div className="rounded-3xl bg-cyan-500/10 p-6">
+                        <div className="ui-card rounded-3xl bg-cyan-500/10 p-6">
                             <p className="font-bold text-slate-600 dark:text-slate-300">
                                 Status da conta
                             </p>
-                            <h2 className="mt-3 text-3xl font-black text-green-600">
+                            <h2 className="mt-3 text-3xl font-black text-green-700 dark:text-green-300">
                                 Ativa
                             </h2>
                         </div>
@@ -294,16 +337,16 @@ export default function PerfilPage() {
 
                 {/* FORMULÁRIO DE EDIÇÃO + ZONA DE PERIGO */}
                 {editarAberto && (
-                    <section className="future-card rounded-[40px] p-10 mt-8 space-y-12">
+                    <section id="editar-dados-conta" className="future-card ui-card mt-8 space-y-12 rounded-[40px] p-10">
                         <div>
-                            <h2 className="text-4xl font-black text-orange-600 mb-8">
+                            <h2 className="text-4xl font-black text-orange-700 dark:text-orange-300 mb-8">
                                 Editar dados da conta
                             </h2>
 
-                            <form onSubmit={salvarPerfil} className="space-y-6">
+                            <form onSubmit={salvarPerfil} className="space-y-6" aria-busy={carregando}>
 
                                 <div>
-                                    <label className="font-black text-gray-800 dark:text-white" htmlFor="foto-de-perfil">
+                                    <label className="ui-label" htmlFor="foto-de-perfil">
                                         Foto de perfil
                                     </label>
                                         <input
@@ -311,11 +354,11 @@ export default function PerfilPage() {
                                         type="file"
                                         accept="image/*"
                                         onChange={(e) => setImagem(e.target.files?.[0] || null)}
-                                        className="w-full mt-2 rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 font-medium dark:border-cyan-300/10 dark:bg-slate-800 text-gray-900 dark:text-white"
+                                        className="ui-file-input mt-2"
                                     />
 
                                     {imagem && (
-                                        <p className="text-orange-600 font-bold mt-2">
+                                        <p role="status" className="ui-help mt-2 font-bold text-orange-700 dark:text-orange-300">
                                             Imagem selecionada: {imagem.name}
                                         </p>
                                     )}
@@ -323,7 +366,7 @@ export default function PerfilPage() {
 
                                 <div className="grid md:grid-cols-2 gap-5">
                                     <div>
-                                        <label className="font-black text-gray-800 dark:text-white" htmlFor="nome">
+                                        <label className="ui-label" htmlFor="nome">
                                             Nome
                                         </label>
                                             <input
@@ -331,12 +374,12 @@ export default function PerfilPage() {
                                           required
                                             value={nome}
                                             onChange={(e) => setNome(e.target.value)}
-                                            className="w-full mt-2 border border-cyan-900/10 bg-slate-50/90 dark:bg-slate-800 rounded-2xl p-4 min-h-12 font-medium outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 text-gray-900 dark:text-white"
+                                            className="ui-input mt-2"
                                         />
                                     </div>
 
                                     <div>
-                                        <label className="font-black text-gray-800 dark:text-white" htmlFor="email">
+                                        <label className="ui-label" htmlFor="email">
                                             Email
                                         </label>
                                             <input
@@ -344,14 +387,14 @@ export default function PerfilPage() {
                                           required
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
-                                            className="w-full mt-2 border border-cyan-900/10 bg-slate-50/90 dark:bg-slate-800 rounded-2xl p-4 min-h-12 font-medium outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 text-gray-900 dark:text-white"
+                                            className="ui-input mt-2"
                                         />
                                     </div>
                                 </div>
 
                                 <div className="grid md:grid-cols-2 gap-5">
                                     <div>
-                                        <label className="font-black text-gray-800 dark:text-white" htmlFor="senha-atual">
+                                        <label className="ui-label" htmlFor="senha-atual">
                                             Senha atual
                                         </label>
                                             <input
@@ -360,12 +403,12 @@ export default function PerfilPage() {
                                             value={senhaAtual}
                                             onChange={(e) => setSenhaAtual(e.target.value)}
                                             placeholder="Somente se for trocar senha"
-                                            className="w-full mt-2 border border-cyan-900/10 bg-slate-50/90 dark:bg-slate-800 rounded-2xl p-4 min-h-12 font-medium outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 text-gray-900 dark:text-white"
+                                            className="ui-input mt-2"
                                         />
                                     </div>
 
                                     <div>
-                                        <label className="font-black text-gray-800 dark:text-white" htmlFor="nova-senha">
+                                        <label className="ui-label" htmlFor="nova-senha">
                                             Nova senha
                                         </label>
                                             <input
@@ -374,15 +417,18 @@ export default function PerfilPage() {
                                             value={novaSenha}
                                             onChange={(e) => setNovaSenha(e.target.value)}
                                             placeholder="Nova senha"
-                                            className="w-full mt-2 border border-cyan-900/10 bg-slate-50/90 dark:bg-slate-800 rounded-2xl p-4 min-h-12 font-medium outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 text-gray-900 dark:text-white"
+                                            className="ui-input mt-2"
                                         />
                                     </div>
                                 </div>
 
                                 <button
+                                    type="submit"
                                     disabled={carregando}
-                                    className="w-full bg-orange-600 hover:bg-orange-700 disabled:bg-gray-400 text-white font-black py-5 rounded-2xl text-xl shadow-xl transition"
+                                    className="ui-button ui-button-primary ui-button-lg ui-button-block"
+                                    aria-busy={carregando}
                                 >
+                                    {carregando && <span className="ui-spinner" aria-hidden="true" />}
                                     {carregando ? "Salvando..." : "Salvar alterações"}
                                 </button>
 
@@ -401,9 +447,10 @@ export default function PerfilPage() {
                                 <button
                                     type="button"
                                     onClick={() => setMostrarModalDelete(true)}
-                                    className="mt-6 bg-red-600 hover:bg-red-700 text-white font-black px-6 py-4 rounded-2xl shadow-lg transition"
+                                    className="ui-button ui-button-danger mt-6"
                                 >
-                                    🗑️ Excluir minha conta
+                                    <Trash2 size={18} aria-hidden="true" />
+                                    Excluir minha conta
                                 </button>
                             </div>
                         </div>
@@ -412,7 +459,7 @@ export default function PerfilPage() {
 
                 <section className="grid lg:grid-cols-2 gap-8 mt-8">
 
-                    <div className="future-card rounded-[40px] p-8">
+                    <div className="future-card ui-card rounded-[40px] p-8">
                         <h2 className="text-4xl font-black text-gray-900 dark:text-white mb-8">
                             Meus negócios
                         </h2>
@@ -427,7 +474,7 @@ export default function PerfilPage() {
                             {negocios.map((negocio) => (
                                 <div
                                     key={negocio.id_negocio}
-                                    className="rounded-3xl border border-cyan-900/10 dark:border-cyan-300/10 p-6"
+                                    className="ui-card rounded-3xl p-6"
                                 >
                                     <h3 className="text-2xl font-black text-gray-900 dark:text-white">
                                         {negocio.nome}
@@ -439,18 +486,20 @@ export default function PerfilPage() {
 
                                     <Link
                                         href={`/negocio/${negocio.id_negocio}`}
-                                        className="mt-5 inline-block bg-orange-600 hover:bg-orange-700 text-white px-5 py-3 rounded-2xl font-black"
+                                        className="ui-button ui-button-primary ui-button-sm ui-link-action mt-5"
                                     >
                                         Ver negócio
+                                        <ArrowRight size={16} aria-hidden="true" />
                                     </Link>
                                 </div>
                             ))}
                         </div>
                     </div>
 
-                    <div className="future-card rounded-[40px] p-8">
-                        <h2 className="text-4xl font-black text-red-500 mb-8">
-                            ♥ Favoritos
+                    <div className="future-card ui-card rounded-[40px] p-8">
+                        <h2 className="mb-8 flex items-center gap-3 text-4xl font-black text-red-600 dark:text-red-300">
+                            <Heart size={30} aria-hidden="true" />
+                            Favoritos
                         </h2>
 
                         {favoritos.length === 0 && (
@@ -463,7 +512,7 @@ export default function PerfilPage() {
                             {favoritos.map((favorito) => (
                                 <div
                                     key={favorito.id_favorito}
-                                    className="rounded-3xl border border-cyan-900/10 dark:border-cyan-300/10 overflow-hidden"
+                                    className="ui-card overflow-hidden rounded-3xl"
                                 >
                                     <div className="h-44 overflow-hidden">
                                         {favorito.negocio?.fotos?.length > 0 ? (
@@ -473,8 +522,8 @@ export default function PerfilPage() {
                                                 className="w-full h-full object-cover"
                                             />
                                         ) : (
-                                            <div className="h-full bg-gradient-to-br from-orange-300 to-orange-500 flex items-center justify-center text-7xl">
-                                                ♥
+                                            <div className="flex h-full items-center justify-center bg-gradient-to-br from-orange-300 to-orange-500 text-white">
+                                                <Heart size={56} aria-hidden="true" />
                                             </div>
                                         )}
                                     </div>
@@ -490,9 +539,10 @@ export default function PerfilPage() {
 
                                         <Link
                                             href={`/negocio/${favorito.negocio?.id_negocio}`}
-                                            className="mt-5 inline-block bg-red-500 hover:bg-red-600 text-white px-5 py-3 rounded-2xl font-black"
+                                            className="ui-button ui-button-danger ui-button-sm ui-link-action mt-5"
                                         >
                                             Ver favorito
+                                            <ArrowRight size={16} aria-hidden="true" />
                                         </Link>
                                     </div>
                                 </div>
@@ -506,34 +556,47 @@ export default function PerfilPage() {
 
             {/* MODAL DE CONFIRMAÇÃO DE EXCLUSÃO */}
             {mostrarModalDelete && (
-                <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-slate-900 rounded-[35px] p-8 max-w-md w-full shadow-2xl border border-gray-100 dark:border-slate-800 text-center">
-                        <div className="w-20 h-20 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 text-4xl flex items-center justify-center mx-auto mb-4">
-                            ⚠️
+                <div className="ui-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4">
+                    <div
+                        ref={modalDeleteRef}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="modal-excluir-titulo"
+                        aria-describedby="modal-excluir-texto"
+                        tabIndex={-1}
+                        aria-busy={deletando}
+                        className="ui-modal w-full max-w-md rounded-[35px] p-8 text-center"
+                    >
+                        <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-900/30">
+                            <AlertTriangle size={38} aria-hidden="true" />
                         </div>
 
-                        <h3 className="text-3xl font-black text-gray-900 dark:text-white">
+                        <h3 id="modal-excluir-titulo" className="text-3xl font-black text-gray-900 dark:text-white">
                             Excluir conta?
                         </h3>
 
-                        <p className="text-gray-500 dark:text-gray-300 font-semibold text-base mt-3">
+                        <p id="modal-excluir-texto" className="text-gray-500 dark:text-gray-300 font-semibold text-base mt-3">
                             Tem certeza de que deseja apagar a conta de <strong className="text-gray-800 dark:text-white">{usuario?.nome}</strong>? Esta ação é irreversível.
                         </p>
 
-                        <div className="flex gap-4 mt-8">
+                        <div className="mt-8 flex gap-4">
                             <button
+                                type="button"
                                 onClick={() => setMostrarModalDelete(false)}
                                 disabled={deletando}
-                                className="flex-1 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 text-gray-700 dark:text-gray-200 font-black py-4 rounded-2xl transition"
+                                className="ui-button ui-button-secondary flex-1"
                             >
                                 Cancelar
                             </button>
 
                             <button
+                                type="button"
                                 onClick={apagarConta}
                                 disabled={deletando}
-                                className="flex-1 bg-red-600 hover:bg-red-700 text-white font-black py-4 rounded-2xl shadow-lg transition flex items-center justify-center gap-2"
+                                className="ui-button ui-button-danger flex-1"
+                                aria-busy={deletando}
                             >
+                                {deletando && <span className="ui-spinner" aria-hidden="true" />}
                                 {deletando ? "Excluindo..." : "Sim, excluir"}
                             </button>
                         </div>

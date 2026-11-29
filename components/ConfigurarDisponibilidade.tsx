@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { Plus, Save, Trash2 } from "lucide-react"
 import toast from "react-hot-toast"
 
 type Intervalo = { dia_semana: number; hora_inicio: string; hora_fim: string }
@@ -49,43 +50,46 @@ export default function ConfigurarDisponibilidade({ idNegocio, iniciais }: Props
   }
 
   return (
-    <section className="space-y-4 rounded-2xl border border-cyan-900/10 bg-cyan-50/50 p-5 dark:border-cyan-300/10 dark:bg-cyan-950/20">
+    <section className="ui-card space-y-4 p-5">
       <div>
         <h3 className="text-xl font-black">Horários de atendimento</h3>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Desative os dias sem atendimento ou adicione mais de um intervalo por dia. Os clientes verão apenas horários livres.</p>
       </div>
       <div className="space-y-3">
         {intervalos.map((item, index) => (
-          <div key={index} className="grid gap-3 rounded-xl bg-white p-3 dark:bg-slate-900 sm:grid-cols-[1fr_auto_auto_auto_auto] sm:items-center">
+          <div key={index} className="ui-card grid gap-3 p-3 sm:grid-cols-[1fr_auto_auto_auto_auto] sm:items-center">
             <select
               aria-label={`Dia do intervalo ${index + 1}`}
               value={item.dia_semana}
               onChange={(evento) => alterar(index, "dia_semana", Number(evento.target.value))}
-              className="rounded-xl border border-slate-200 bg-slate-50 p-2 font-bold dark:border-slate-700 dark:bg-slate-800"
+              className="ui-select"
             >
               {dias.map((dia, valor) => <option key={dia} value={valor}>{dia}</option>)}
             </select>
-            <label className="flex items-center gap-2 text-sm font-bold">
-              <input type="checkbox" checked={item.hora_inicio !== ""} onChange={(evento) => alternarAtendimento(index, evento.target.checked)} />
+            <label className="ui-label">
+              <input type="checkbox" checked={item.hora_inicio !== ""} onChange={(evento) => alternarAtendimento(index, evento.target.checked)} className="ui-check" />
               Atende
             </label>
-            <input aria-label={`Início do intervalo ${index + 1}`} type="time" value={item.hora_inicio} disabled={!item.hora_inicio} onChange={(evento) => alterar(index, "hora_inicio", evento.target.value)} className="rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-800" />
-            <input aria-label={`Fim do intervalo ${index + 1}`} type="time" value={item.hora_fim} disabled={!item.hora_fim} onChange={(evento) => alterar(index, "hora_fim", evento.target.value)} className="rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-800" />
-            <button type="button" onClick={() => setIntervalos((atuais) => atuais.filter((_, i) => i !== index))} className="min-h-10 rounded-xl border border-red-200 px-3 text-sm font-bold text-red-600 hover:bg-red-50 dark:border-red-900 dark:hover:bg-red-950/40">
+            <input aria-label={`Início do intervalo ${index + 1}`} type="time" value={item.hora_inicio} disabled={!item.hora_inicio} onChange={(evento) => alterar(index, "hora_inicio", evento.target.value)} className="ui-input disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto" />
+            <input aria-label={`Fim do intervalo ${index + 1}`} type="time" value={item.hora_fim} disabled={!item.hora_fim} onChange={(evento) => alterar(index, "hora_fim", evento.target.value)} className="ui-input disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto" />
+            <button type="button" onClick={() => setIntervalos((atuais) => atuais.filter((_, i) => i !== index))} className="ui-button ui-button-danger ui-button-sm">
+              <Trash2 size={15} aria-hidden="true" />
               Remover
             </button>
           </div>
         ))}
       </div>
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={() => setIntervalos((atuais) => [...atuais, { dia_semana: 0, hora_inicio: "09:00", hora_fim: "18:00" }])} className="press min-h-11 rounded-2xl border border-cyan-900/15 px-4 font-black text-cyan-700 hover:bg-cyan-50 dark:border-cyan-300/20 dark:text-cyan-300 dark:hover:bg-slate-800">
+        <button type="button" onClick={() => setIntervalos((atuais) => [...atuais, { dia_semana: 0, hora_inicio: "09:00", hora_fim: "18:00" }])} className="ui-button ui-button-secondary ui-button-sm">
+          <Plus size={16} aria-hidden="true" />
           Adicionar intervalo
         </button>
-        <button type="button" onClick={salvar} disabled={salvando} className="press min-h-11 rounded-2xl bg-cyan-700 px-5 font-black text-white transition hover:bg-cyan-800 disabled:opacity-50">
+        <button type="button" onClick={salvar} disabled={salvando} aria-busy={salvando} className="ui-button ui-button-accent">
+          {salvando ? <span className="ui-spinner" aria-hidden="true" /> : <Save size={17} aria-hidden="true" />}
           {salvando ? "Salvando..." : "Salvar horários"}
         </button>
       </div>
-      {erro && <p role="alert" className="font-bold text-red-600">{erro}</p>}
+      {erro && <p role="alert" className="font-bold text-red-700 dark:text-red-300">{erro}</p>}
     </section>
   )
 }

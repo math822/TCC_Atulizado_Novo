@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 
 import { sessaoObrigatoria } from "../../lib/auth"
+import { limitarRequisicao } from "../../lib/rate-limit"
 
 const TAMAXO_BYTES = 5 * 1024 * 1024
 const BUCKET = process.env.SUPABASE_BUCKET || "midias"
@@ -35,6 +36,9 @@ async function garantirBucket(servidor: string, chave: string) {
 }
 
 export async function POST(req: Request) {
+  const bloqueio = limitarRequisicao(req, "upload", 20, 60 * 60 * 1000)
+  if (bloqueio) return bloqueio
+
   try {
     const sessao = await sessaoObrigatoria()
     if (sessao instanceof NextResponse) return sessao

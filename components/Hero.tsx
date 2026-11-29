@@ -1,5 +1,7 @@
 "use client"
 
+import Image from "next/image"
+import { Search } from "lucide-react"
 import SearchBar from "./SearchBar"
 
 type Props = {
@@ -37,7 +39,7 @@ export default function Hero({ busca, setBusca }: Props) {
               id="busca-principal"
               placeholder="O que você procura?"
               className="min-w-0 flex-1"
-              inputClassName="min-h-12 w-full rounded-2xl bg-white/80 py-3 pl-12 pr-4 text-lg font-semibold text-slate-900 outline-none placeholder:text-slate-500 focus:bg-white dark:bg-slate-900/80 dark:text-white dark:placeholder:text-slate-400 dark:focus:bg-slate-900"
+              inputClassName="ui-input min-h-14 w-full rounded-2xl py-3 pl-12 pr-4 text-lg font-semibold"
             />
             <button
               type="button"
@@ -45,25 +47,25 @@ export default function Hero({ busca, setBusca }: Props) {
                 setBusca(busca)
                 document.getElementById("negocios")?.scrollIntoView({ behavior: "smooth" })
               }}
-              className="press flex min-h-12 items-center justify-center rounded-2xl bg-orange-600 px-7 font-black text-white shadow-lg shadow-orange-600/20 transition hover:bg-orange-700"
+              className="ui-button ui-button-primary ui-button-lg"
             >
+              <Search size={19} aria-hidden="true" />
               Buscar agora
             </button>
           </div>
 
-          <div className="mt-7 flex flex-wrap gap-3 text-base font-bold text-slate-700 dark:text-slate-200">
-            <span className="rounded-full bg-white/80 px-4 py-2 shadow-sm dark:bg-slate-900/80">✓ Busca simples</span>
-            <span className="rounded-full bg-white/80 px-4 py-2 shadow-sm dark:bg-slate-900/80">✓ Informações claras</span>
-            <span className="rounded-full bg-white/80 px-4 py-2 shadow-sm dark:bg-slate-900/80">✓ Negócios avaliados</span>
-          </div>
         </div>
 
         <div className="relative animate-fade-up lg:pl-6">
           <div className="absolute -inset-3 rounded-[42px] bg-gradient-to-br from-orange-500/30 via-transparent to-cyan-500/30 blur-xl" />
           <div className="future-surface relative overflow-hidden rounded-[34px] p-2">
-            <img
-              src="/categorias/artesanato-futuro-v2.png"
-              alt="Empreendedores locais trabalhando em produtos artesanais"
+            <Image
+              src="/categorias/artesanato-futuro.png"
+              alt="Ilustração de peças e materiais de artesanato"
+              width={900}
+              height={1100}
+              priority
+              sizes="(max-width: 1024px) 100vw, 45vw"
               className="h-[340px] w-full rounded-[28px] object-cover sm:h-[430px]"
             />
             <div className="absolute inset-x-5 bottom-5 animate-pop rounded-2xl bg-slate-950/75 p-4 text-white backdrop-blur-md">
@@ -72,9 +74,6 @@ export default function Hero({ busca, setBusca }: Props) {
             </div>
           </div>
 
-          <div className="absolute -right-2 -top-4 animate-pulse-soft rounded-2xl border border-cyan-200/60 bg-white/95 px-4 py-3 font-black text-cyan-800 shadow-xl dark:border-cyan-700 dark:bg-slate-900 dark:text-cyan-200 sm:right-5">
-            Fácil de usar
-          </div>
         </div>
       </div>
     </section>

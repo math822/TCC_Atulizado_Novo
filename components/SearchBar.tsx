@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { Search, Store, Tag } from "lucide-react"
 
 type SugestaoNegocio = {
   id_negocio: string
@@ -31,9 +32,11 @@ export default function SearchBar({
   const [negocios, setNegocios] = useState<SugestaoNegocio[]>([])
   const [categorias, setCategorias] = useState<SugestaoCategoria[]>([])
   const [aberto, setAberto] = useState(false)
+  const [carregando, setCarregando] = useState(false)
   const [destaque, setDestaque] = useState(-1)
   const caixaRef = useRef<HTMLDivElement>(null)
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const requisicao = useRef(0)
 
   // Mantém sincronizado com o estado da home (se houver)
   useEffect(() => {
@@ -55,26 +58,34 @@ export default function SearchBar({
     setQ(valor)
     setBusca?.(valor)
     setDestaque(-1)
+    requisicao.current++
 
     if (temporizador.current) clearTimeout(temporizador.current)
 
     if (valor.trim().length < 2) {
       setNegocios([])
       setCategorias([])
+      setCarregando(false)
       setAberto(false)
       return
     }
+
+    setCarregando(true)
+    const idRequisicao = requisicao.current
 
     temporizador.current = setTimeout(async () => {
       try {
         const r = await fetch(`/api/busca?q=${encodeURIComponent(valor.trim())}`)
         if (!r.ok) return
         const dados = await r.json()
+        if (idRequisicao !== requisicao.current) return
         setNegocios(Array.isArray(dados.negocios) ? dados.negocios : [])
         setCategorias(Array.isArray(dados.categorias) ? dados.categorias : [])
         setAberto(true)
       } catch {
         /* ignora */
+      } finally {
+        if (idRequisicao === requisicao.current) setCarregando(false)
       }
     }, 250)
   }
@@ -136,7 +147,10 @@ export default function SearchBar({
         type="search"
         role="combobox"
         aria-expanded={aberto && total > 0}
+        aria-busy={carregando}
         aria-autocomplete="list"
+        aria-controls={aberto ? `${id}-sugestoes` : undefined}
+        aria-activedescendant={destaque >= 0 ? `${id}-sugestao-${destaque}` : undefined}
         autoComplete="off"
         value={q}
         onChange={(e) => aoDigitar(e.target.value)}
@@ -146,29 +160,37 @@ export default function SearchBar({
         className={inputClassName}
       />
 
-      <span aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xl text-cyan-700 dark:text-cyan-300">
-        ⌕
+      <span aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 flex -translate-y-1/2 items-center justify-center text-cyan-700 dark:text-cyan-300">
+        {carregando ? <span className="ui-spinner h-5 w-5" /> : <Search size={20} />}
       </span>
 
       {aberto && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-cyan-900/10 bg-white text-slate-900 shadow-2xl dark:border-cyan-300/10 dark:bg-slate-900 dark:text-white">
+        <div className="ui-dropdown absolute left-0 right-0 top-full z-50 mt-3 overflow-hidden text-slate-900 dark:text-white">
           {total === 0 ? (
-            <p className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
+            <div className="flex items-center gap-3 px-4 py-4 text-sm text-slate-500 dark:text-slate-400">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-400 dark:bg-slate-800">
+                <Search size={17} aria-hidden="true" />
+              </span>
               Nenhuma sugestão encontrada.
-            </p>
+            </div>
           ) : (
-            <ul className="max-h-80 overflow-y-auto py-1">
+            <ul id={`${id}-sugestoes`} role="listbox" className="max-h-80 overflow-y-auto py-1">
               {negocios.map((n, i) => (
-                <li key={n.id_negocio}>
+                <li key={n.id_negocio} role="presentation">
                   <button
+                    id={`${id}-sugestao-${i}`}
                     type="button"
+                    role="option"
+                    aria-selected={destaque === i}
                     onMouseEnter={() => setDestaque(i)}
                     onClick={() => irParaNegocio(n.id_negocio)}
-                    className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition ${
-                      destaque === i ? "bg-orange-50 dark:bg-slate-800" : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                    className={`ui-suggestion flex w-full items-center gap-3 px-4 py-3 text-left ${
+                      destaque === i ? "bg-orange-50/70 dark:bg-slate-800/70" : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
                     }`}
                   >
-                    <span aria-hidden="true" className="text-lg">🏪</span>
+                    <span aria-hidden="true" className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-orange-50 text-orange-700 dark:bg-orange-500/10 dark:text-orange-300">
+                      <Store size={18} />
+                    </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-bold">{n.nome}</span>
                       <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
@@ -183,20 +205,25 @@ export default function SearchBar({
               {categorias.map((c, i) => {
                 const idx = negocios.length + i
                 return (
-                  <li key={c.id_categoria}>
+                  <li key={c.id_categoria} role="presentation">
                     <button
+                      id={`${id}-sugestao-${idx}`}
                       type="button"
+                      role="option"
+                      aria-selected={destaque === idx}
                       onMouseEnter={() => setDestaque(idx)}
                       onClick={() => irParaCategoria(c.nome)}
-                      className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition ${
-                        destaque === idx ? "bg-cyan-50 dark:bg-slate-800" : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                      className={`ui-suggestion flex w-full items-center gap-3 px-4 py-3 text-left ${
+                        destaque === idx ? "bg-cyan-50/70 dark:bg-slate-800/70" : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
                       }`}
                     >
-                      <span aria-hidden="true" className="text-lg">#</span>
+                      <span aria-hidden="true" className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-cyan-50 text-cyan-700 dark:bg-cyan-500/10 dark:text-cyan-300">
+                        <Tag size={18} />
+                      </span>
                       <span className="min-w-0 flex-1 truncate font-bold text-cyan-800 dark:text-cyan-200">
                         {c.nome}
                       </span>
-                      <span className="text-xs text-slate-400">categoria</span>
+                      <span className="text-xs text-slate-600 dark:text-slate-400">categoria</span>
                     </button>
                   </li>
                 )

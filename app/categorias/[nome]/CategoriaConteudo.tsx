@@ -2,16 +2,17 @@
 
 import { useEffect, useState, use } from "react"
 import Link from "next/link"
+import { ArrowLeft, ArrowRight, MapPin, Plus, Star } from "lucide-react"
 import Navbar from "../../../components/Navbar"
 import Footer from "../../../components/Footer"
 
 const imagensCategoria: Record<string, string> = {
-  Artesanato: "/categorias/artesanato-futuro-v2.png",
-  Beleza: "/categorias/beleza-futuro-v2.png",
-  Alimentação: "/categorias/alimentacao-futuro-v2.png",
-  Informática: "/categorias/informatica-futuro-v2.png",
-  Moda: "/categorias/moda-futuro-v2.png",
-  Serviços: "/categorias/servicos-futuro-v2.png",
+  Artesanato: "/categorias/artesanato-futuro.png",
+  Beleza: "/categorias/beleza-futuro.png",
+  Alimentação: "/categorias/alimentacao-futuro.png",
+  Informática: "/categorias/informatica-futuro.png",
+  Moda: "/categorias/moda-futuro.png",
+  Serviços: "/categorias/servicos-futuro.png",
 }
 
 export default function CategoriaPage({
@@ -113,9 +114,10 @@ export default function CategoriaPage({
         <div className="relative mx-auto max-w-7xl">
           <Link
             href="/"
-            className="mb-7 inline-flex min-h-11 items-center rounded-2xl border border-cyan-900/10 bg-white/80 px-4 font-bold text-slate-800 shadow-sm backdrop-blur transition hover:bg-white dark:border-cyan-300/10 dark:bg-slate-900/80 dark:text-white sm:mb-8 sm:px-5"
+            className="ui-button ui-button-secondary mb-7 sm:mb-8"
           >
-            ← Voltar para o início
+            <ArrowLeft size={18} aria-hidden="true" />
+            Voltar para o início
           </Link>
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
@@ -144,12 +146,12 @@ export default function CategoriaPage({
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {erroCategorias && (
-          <div role="alert" className="mb-6 rounded-3xl border border-red-200 bg-red-50 p-5 text-center dark:border-red-900 dark:bg-red-950/30">
+          <div role="alert" className="ui-card mb-6 rounded-3xl p-5 text-center">
             <p className="font-bold text-red-700 dark:text-red-300">Não foi possível carregar o menu de categorias.</p>
             <button
               type="button"
               onClick={() => buscarPagina(1)}
-              className="mt-3 min-h-11 rounded-2xl bg-cyan-700 px-5 font-black text-white transition hover:bg-cyan-800"
+              className="ui-button ui-button-accent ui-button-sm mt-3"
             >
               Tentar novamente
             </button>
@@ -161,11 +163,8 @@ export default function CategoriaPage({
             <Link
               key={c.id_categoria}
               href={`/categorias/${encodeURIComponent(c.nome)}`}
-              className={`flex-shrink-0 px-5 py-2.5 rounded-full font-bold text-sm transition shadow-sm ${
-                c.nome === categoria
-                  ? "bg-orange-600 text-white"
-                  : "bg-white dark:bg-slate-900 text-gray-700 dark:text-gray-200 hover:bg-orange-100 dark:hover:bg-slate-800"
-              }`}
+              aria-current={c.nome === categoria ? "page" : undefined}
+              className={`ui-chip flex-shrink-0 ${c.nome === categoria ? "ui-chip-active" : ""}`}
             >
               {c.icone} {c.nome}
             </Link>
@@ -173,19 +172,20 @@ export default function CategoriaPage({
         </div>
 
         {carregando && (
-          <div role="status" className="bg-white dark:bg-slate-900 rounded-3xl p-10 shadow-xl text-center">
-            <p className="text-orange-600 font-black">Carregando negócios...</p>
+          <div role="status" aria-label="Carregando negócios" className="ui-card flex items-center justify-center gap-3 rounded-3xl p-10 text-center">
+            <span className="ui-spinner text-orange-700 dark:text-orange-300" aria-hidden="true" />
+            <p className="font-black text-orange-700 dark:text-orange-300">Carregando negócios...</p>
           </div>
         )}
 
         {!carregando && erro && (
-          <div role="alert" className="bg-white dark:bg-slate-900 rounded-3xl p-12 shadow-xl text-center">
+          <div role="alert" className="ui-card rounded-3xl p-12 text-center">
             <h3 className="text-3xl font-black text-red-700 dark:text-red-300">Não foi possível carregar os negócios</h3>
-            <p className="text-gray-500 dark:text-gray-300 mt-3">Verifique sua conexão e tente novamente.</p>
+            <p className="mt-3 text-slate-500 dark:text-slate-300">Verifique sua conexão e tente novamente.</p>
             <button
               type="button"
               onClick={() => buscarPagina(1)}
-              className="inline-block mt-6 bg-cyan-700 hover:bg-cyan-800 text-white px-8 py-4 rounded-2xl font-black shadow-lg transition"
+              className="ui-button ui-button-accent mt-6"
             >
               Tentar novamente
             </button>
@@ -193,12 +193,12 @@ export default function CategoriaPage({
         )}
 
         {categoriaInexistente && (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-12 shadow-xl text-center">
+          <div className="ui-card rounded-3xl p-12 text-center">
             <h3 className="text-3xl font-black text-red-700 dark:text-red-300">Categoria não encontrada</h3>
-            <p className="text-gray-500 dark:text-gray-300 mt-3">Escolha uma das categorias disponíveis.</p>
+            <p className="mt-3 text-slate-500 dark:text-slate-300">Escolha uma das categorias disponíveis.</p>
             <Link
               href="/categorias"
-              className="inline-block mt-6 bg-cyan-700 hover:bg-cyan-800 text-white px-8 py-4 rounded-2xl font-black shadow-lg transition"
+              className="ui-button ui-button-primary mt-6"
             >
               Ver categorias
             </Link>
@@ -206,12 +206,12 @@ export default function CategoriaPage({
         )}
 
         {!carregando && !erro && !categoriaInexistente && filtrados.length === 0 && (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-12 shadow-xl text-center">
-            <div className="text-6xl mb-4">{icone}</div>
-            <h3 className="text-3xl font-black text-orange-600">
+          <div className="ui-card rounded-3xl p-12 text-center">
+            <div className="mb-4 text-6xl">{icone}</div>
+            <h3 className="text-3xl font-black text-orange-700 dark:text-orange-300">
               {busca.trim() ? "Nenhum negócio corresponde à busca" : "Nenhum negócio nesta categoria ainda"}
             </h3>
-            <p className="text-gray-500 dark:text-gray-300 mt-3">
+            <p className="mt-3 text-slate-500 dark:text-slate-300">
               {busca.trim()
                 ? "Tente outro nome ou limpe a busca para ver todos os negócios."
                 : `Seja o primeiro a cadastrar um negócio em ${categoria}.`}
@@ -219,9 +219,10 @@ export default function CategoriaPage({
             {!busca.trim() && (
               <Link
                 href="/cadastrar-negocio"
-                className="inline-block mt-6 bg-orange-600 hover:bg-orange-700 text-white px-8 py-4 rounded-2xl font-black shadow-lg transition"
+                className="ui-button ui-button-primary mt-6"
               >
-                + Cadastrar negócio
+                <Plus size={18} aria-hidden="true" />
+                Cadastrar negócio
               </Link>
             )}
           </div>
@@ -231,7 +232,7 @@ export default function CategoriaPage({
           {filtrados.map((negocio) => (
             <div
               key={negocio.id_negocio}
-              className="future-card group flex h-full flex-col overflow-hidden rounded-[26px] transition duration-300 hover:-translate-y-1 sm:rounded-[30px]"
+              className="ui-card flex h-full flex-col overflow-hidden"
             >
               <div className="relative aspect-[16/10] overflow-hidden bg-orange-100 dark:bg-slate-800 flex items-center justify-center">
                 {negocio.fotos?.length > 0 ? (
@@ -241,17 +242,18 @@ export default function CategoriaPage({
                     loading="lazy"
                     onError={(event) => {
                       event.currentTarget.onerror = null
-                      event.currentTarget.src = imagensCategoria[categoria] || "/categorias/alimentacao-futuro-v2.png"
+                      event.currentTarget.src = imagensCategoria[categoria] || "/categorias/alimentacao-futuro.png"
                     }}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="h-full w-full object-cover"
                   />
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-orange-300 to-orange-500 flex items-center justify-center text-7xl">
                     {icone}
                   </div>
                 )}
-                <div className="absolute left-4 bottom-4 bg-white/95 text-orange-600 px-4 py-2 rounded-2xl font-black shadow-lg">
-                  ⭐ {negocio.media_avaliacao || "0.0"}
+                <div className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-2xl bg-white/95 px-4 py-2 font-black text-orange-700 dark:text-orange-300 shadow-lg">
+                  <Star size={16} fill="currentColor" aria-hidden="true" />
+                  {negocio.media_avaliacao || "0.0"}
                 </div>
               </div>
 
@@ -263,15 +265,17 @@ export default function CategoriaPage({
                   {negocio.descricao || "Conheça este negócio local da sua região."}
                 </p>
                 {negocio.endereco && (
-                  <p className="text-gray-400 dark:text-gray-500 text-sm mt-3">
-                    📍 {negocio.endereco.bairro}, {negocio.endereco.cidade}
+                  <p className="mt-3 flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400">
+                    <MapPin size={16} className="flex-none" aria-hidden="true" />
+                    {negocio.endereco.bairro}, {negocio.endereco.cidade}
                   </p>
                 )}
                 <Link
                   href={`/negocio/${negocio.id_negocio}`}
-                  className="mt-auto block text-center bg-orange-600 hover:bg-orange-700 text-white px-5 py-3 rounded-2xl font-black transition shadow-md hover:shadow-lg"
+                  className="ui-button ui-button-primary ui-button-block ui-link-action mt-auto"
                 >
                   Ver negócio
+                  <ArrowRight size={18} aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -289,8 +293,10 @@ export default function CategoriaPage({
               type="button"
               onClick={() => buscarPagina(pagina + 1)}
               disabled={carregandoMais}
-              className="press min-h-12 rounded-2xl border-2 border-orange-600 px-8 font-black text-orange-700 transition hover:bg-orange-50 dark:text-orange-300 dark:hover:bg-slate-800 disabled:opacity-60"
+              aria-busy={carregandoMais}
+              className="ui-button ui-button-secondary"
             >
+              {carregandoMais && <span className="ui-spinner" aria-hidden="true" />}
               {carregandoMais ? "Carregando..." : erroMais ? "Tentar novamente" : "Carregar mais negócios"}
             </button>
           </div>

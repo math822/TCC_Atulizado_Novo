@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
+import { ArrowLeft, Eye, EyeOff } from "lucide-react"
 import toast from "react-hot-toast"
 import Navbar from "../../components/Navbar"
 import { destinoInternoSeguro } from "../lib/redirect"
@@ -109,7 +110,7 @@ function LoginForm() {
               <button
                 type="button"
                 onClick={entrarComGoogle}
-                className="press flex w-full items-center justify-center gap-3 rounded-2xl border border-cyan-900/10 bg-white py-4 font-bold text-slate-800 shadow-sm transition hover:bg-slate-50 dark:border-cyan-300/10 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                className="ui-button ui-button-secondary ui-button-block ui-button-lg"
               >
                 {/* Ícone Google */}
                 <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
@@ -145,7 +146,7 @@ function LoginForm() {
             {!emApp && (
               <div className="my-7 flex items-center gap-4">
                 <div className="h-px flex-1 bg-cyan-900/10 dark:bg-cyan-300/10" />
-                <span className="text-sm font-medium text-slate-400">ou</span>
+                <span className="text-sm font-medium text-slate-600 dark:text-slate-400">ou</span>
                 <div className="h-px flex-1 bg-cyan-900/10 dark:bg-cyan-300/10" />
               </div>
             )}
@@ -157,7 +158,7 @@ function LoginForm() {
               <div>
                 <label
                   htmlFor="email"
-                  className="mb-2 block text-sm font-bold text-slate-700 dark:text-slate-200"
+                  className="ui-label mb-2"
                 >
                   Email
                 </label>
@@ -170,7 +171,7 @@ function LoginForm() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="seuemail@email.com"
-                  className="min-h-12 w-full rounded-2xl border border-cyan-900/10 bg-slate-50/90 px-4 py-3.5 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white dark:focus:bg-slate-800"
+                  className="ui-input min-h-12 font-medium"
                 />
               </div>
 
@@ -179,14 +180,14 @@ function LoginForm() {
                 <div className="mb-2 flex items-center justify-between">
                   <label
                     htmlFor="senha"
-                    className="text-sm font-bold text-slate-700 dark:text-slate-200"
+                    className="ui-label"
                   >
                     Senha
                   </label>
 
                   <Link
                     href="/recuperar-senha"
-                    className="link-underline text-sm font-bold text-orange-600 hover:text-orange-700"
+                    className="ui-link-action link-underline text-sm font-bold text-orange-700 hover:text-orange-700"
                   >
                     Esqueci minha senha
                   </Link>
@@ -201,7 +202,7 @@ function LoginForm() {
                     value={senha}
                     onChange={(e) => setSenha(e.target.value)}
                     placeholder="Digite sua senha"
-                    className="min-h-12 w-full rounded-2xl border border-cyan-900/10 bg-slate-50/90 px-4 py-3.5 pr-20 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white dark:focus:bg-slate-800"
+                    className="ui-input min-h-12 pr-20 font-medium"
                   />
 
                   <button
@@ -209,8 +210,9 @@ function LoginForm() {
                     onClick={() => setVerSenha(!verSenha)}
                     aria-label={verSenha ? "Ocultar senha" : "Mostrar senha"}
                     aria-pressed={verSenha}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-1 text-sm font-bold text-orange-600 hover:text-orange-700"
+                    className="ui-button ui-button-ghost ui-button-sm absolute right-2 top-1/2 -translate-y-1/2 px-3 text-orange-700 hover:bg-orange-50 hover:text-orange-700 dark:text-orange-300 dark:hover:bg-orange-500/10"
                   >
+                    {verSenha ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
                     {verSenha ? "Ocultar" : "Ver"}
                   </button>
                 </div>
@@ -220,8 +222,9 @@ function LoginForm() {
               <button
                 type="submit"
                 disabled={carregando}
-                className="press w-full rounded-2xl bg-orange-600 py-4 font-black text-white shadow-lg shadow-orange-600/20 transition hover:bg-orange-700 disabled:bg-gray-400"
+                className="ui-button ui-button-primary ui-button-lg ui-button-block"
               >
+                {carregando ? <span className="ui-spinner" aria-hidden="true" /> : null}
                 {carregando ? "Entrando..." : "Entrar"}
               </button>
             </form>
@@ -234,7 +237,7 @@ function LoginForm() {
 
               <Link
                 href={redirect ? `/cadastro?redirect=${encodeURIComponent(redirect)}` : "/cadastro"}
-                className="link-underline ml-2 font-black text-orange-600 hover:text-orange-700"
+                className="ui-link-action link-underline ml-2 font-black text-orange-700 hover:text-orange-700"
               >
                 Criar conta
               </Link>
@@ -244,9 +247,10 @@ function LoginForm() {
           {/* VOLTAR */}
           <Link
             href="/"
-            className="link-underline mt-6 block text-center text-sm font-bold text-slate-500 hover:text-orange-600 transition"
+            className="ui-button ui-button-ghost ui-button-sm mx-auto mt-6 flex text-slate-600 dark:text-slate-300"
           >
-            ← Voltar para o início
+            <ArrowLeft size={16} aria-hidden="true" />
+            Voltar para o início
           </Link>
         </div>
       </div>
@@ -259,7 +263,8 @@ export default function Login() {
     <Suspense
       fallback={
         <main className="min-h-screen flex items-center justify-center text-slate-950 dark:text-white">
-          <p className="text-gray-500 font-bold" role="status" aria-live="polite">
+          <p className="flex items-center gap-3 font-bold text-slate-600 dark:text-slate-300" role="status" aria-live="polite">
+            <span className="ui-spinner text-orange-700" aria-hidden="true" />
             Carregando...
           </p>
         </main>

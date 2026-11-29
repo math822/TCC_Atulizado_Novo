@@ -1,5 +1,6 @@
 "use client"
 
+import { Moon, Sun } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTheme } from "next-themes"
 
@@ -12,7 +13,7 @@ export default function ThemeToggle() {
   }, [])
 
   if (!mounted) {
-    return <div className="w-28 h-8 rounded-full bg-orange-100 dark:bg-slate-800 animate-pulse" />
+    return <div className="ui-skeleton h-11 w-32 rounded-2xl" />
   }
 
   const isDark = (theme === "system" ? resolvedTheme : theme) === "dark"
@@ -25,32 +26,21 @@ export default function ThemeToggle() {
     <button
       type="button"
       onClick={alternarTema}
-      className="relative flex items-center w-28 h-8 p-1 rounded-full bg-orange-100 dark:bg-slate-800 border border-orange-200 dark:border-slate-700 cursor-pointer select-none transition-colors duration-300 shadow-inner"
+      className="ui-segment relative h-11 w-32 p-1"
       aria-label="Alternar tema"
+      aria-pressed={isDark}
     >
-      {/* Botão Deslizante que corre pros lados */}
       <span
-        className={`absolute top-1 bottom-1 w-[50px] bg-orange-600 dark:bg-orange-500 rounded-full shadow-md transition-transform duration-300 ease-in-out ${
-          isDark ? "translate-x-[52px]" : "translate-x-0"
+        className={`absolute bottom-1 left-1 top-1 w-[58px] rounded-xl bg-slate-900 shadow-lg transition-transform duration-300 ease-in-out dark:bg-orange-700 ${
+          isDark ? "translate-x-[60px]" : "translate-x-0"
         }`}
+        aria-hidden="true"
       />
-
-      {/* Opção CLARO */}
-      <span
-        className={`flex-1 text-center text-[10px] font-black z-10 transition-colors duration-300 ${
-          !isDark ? "text-white" : "text-gray-400 dark:text-gray-500"
-        }`}
-      >
-        Claro
+      <span className={`relative z-10 flex flex-1 items-center justify-center gap-1 text-[10px] font-black transition-colors ${!isDark ? "text-white" : "text-slate-500 dark:text-slate-400"}`}>
+        <Sun size={13} aria-hidden="true" /> Claro
       </span>
-
-      {/* Opção ESCURO */}
-      <span
-        className={`flex-1 text-center text-[10px] font-black z-10 transition-colors duration-300 ${
-          isDark ? "text-white" : "text-gray-400"
-        }`}
-      >
-        Escuro
+      <span className={`relative z-10 flex flex-1 items-center justify-center gap-1 text-[10px] font-black transition-colors ${isDark ? "text-white" : "text-slate-500 dark:text-slate-400"}`}>
+        <Moon size={13} aria-hidden="true" /> Escuro
       </span>
     </button>
   )

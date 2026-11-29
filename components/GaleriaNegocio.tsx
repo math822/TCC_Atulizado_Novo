@@ -1,5 +1,6 @@
 "use client"
 
+import { ArrowDown, ArrowUp, Star, Trash2 } from "lucide-react"
 import { useState } from "react"
 import toast from "react-hot-toast"
 
@@ -105,31 +106,32 @@ export default function GaleriaNegocio({ idNegocio, fotosIniciais }: Props) {
         type="file"
         accept="image/*"
         multiple
+        aria-label="Enviar fotos do negócio"
         disabled={enviando || fotos.length >= 10}
         onChange={(event) => {
           enviarFotos(event.target.files)
           event.target.value = ""
         }}
-        className="w-full rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
+        className="ui-file-input"
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
         {fotos.map((foto, indice) => (
-          <div key={foto.id_foto} className="overflow-hidden rounded-2xl border border-cyan-900/10 dark:border-cyan-300/10">
+          <div key={foto.id_foto} className="ui-card overflow-hidden">
             <img src={foto.url} alt={`Foto ${indice + 1} do negócio`} className="aspect-[16/10] w-full object-cover" />
             <div className="flex flex-wrap items-center gap-2 bg-white p-3 dark:bg-slate-900">
               <span className="mr-auto text-sm font-black">{foto.capa ? "Capa" : `Foto ${indice + 1}`}</span>
-              <button type="button" onClick={() => mover(indice, -1)} disabled={indice === 0} className="rounded-xl bg-slate-100 px-3 py-2 font-bold disabled:opacity-40 dark:bg-slate-800">↑</button>
-              <button type="button" onClick={() => mover(indice, 1)} disabled={indice === fotos.length - 1} className="rounded-xl bg-slate-100 px-3 py-2 font-bold disabled:opacity-40 dark:bg-slate-800">↓</button>
-              {!foto.capa && <button type="button" onClick={() => definirCapa(foto.id_foto)} className="rounded-xl bg-cyan-100 px-3 py-2 font-bold text-cyan-900 dark:bg-cyan-950 dark:text-cyan-100">Capa</button>}
-              <button type="button" onClick={() => excluir(foto.id_foto)} className="rounded-xl bg-red-100 px-3 py-2 font-bold text-red-700 dark:bg-red-950 dark:text-red-200">Excluir</button>
+              <button type="button" aria-label={`Mover foto ${indice + 1} para cima`} onClick={() => mover(indice, -1)} disabled={indice === 0} className="ui-icon-button"><ArrowUp size={17} aria-hidden="true" /></button>
+              <button type="button" aria-label={`Mover foto ${indice + 1} para baixo`} onClick={() => mover(indice, 1)} disabled={indice === fotos.length - 1} className="ui-icon-button"><ArrowDown size={17} aria-hidden="true" /></button>
+              {!foto.capa && <button type="button" aria-label={`Definir foto ${indice + 1} como capa`} onClick={() => definirCapa(foto.id_foto)} className="ui-button ui-button-accent ui-button-sm"><Star size={15} aria-hidden="true" /> Capa</button>}
+              <button type="button" aria-label={`Excluir foto ${indice + 1}`} onClick={() => excluir(foto.id_foto)} className="ui-button ui-button-ghost ui-button-sm text-red-700 hover:bg-red-50 hover:text-red-800 dark:text-red-300 dark:hover:bg-red-950/30 dark:hover:text-red-200"><Trash2 size={15} aria-hidden="true" /> Excluir</button>
             </div>
           </div>
         ))}
       </div>
 
-      {enviando && <p className="font-bold text-orange-600">Enviando imagens...</p>}
-      {mensagem && <p role="alert" className="font-bold text-red-600">{mensagem}</p>}
+      {enviando && <p role="status" className="flex items-center gap-2 font-bold text-orange-700 dark:text-orange-300"><span className="ui-spinner" aria-hidden="true" /> Enviando imagens...</p>}
+      {mensagem && <p role="alert" className="rounded-2xl bg-red-50 p-3 font-bold text-red-700 dark:bg-red-950/30 dark:text-red-300">{mensagem}</p>}
     </section>
   )
 }

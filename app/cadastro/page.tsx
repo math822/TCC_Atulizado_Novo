@@ -1,7 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { ArrowLeft, Eye, EyeOff, Heart, LockKeyhole, MessageCircle, ShoppingBag, Store, UserRound } from "lucide-react"
 import toast from "react-hot-toast"
 import Navbar from "../../components/Navbar"
 import { destinoInternoSeguro } from "../lib/redirect"
@@ -12,6 +13,7 @@ export default function Cadastro() {
     const [telefone, setTelefone] = useState("")
     const [senha, setSenha] = useState("")
     const [cnpj, setCnpj] = useState("")
+    const [aceite, setAceite] = useState(false)
 
     const [verSenha, setVerSenha] = useState(false)
     const [tipo, setTipo] = useState("cliente")
@@ -22,6 +24,7 @@ export default function Cadastro() {
     const [mostrarEscolhaGoogle, setMostrarEscolhaGoogle] = useState(false)
     const [tipoGoogle, setTipoGoogle] = useState("cliente")
     const [carregandoGoogle, setCarregandoGoogle] = useState(false)
+    const modalGoogleRef = useRef<HTMLDivElement>(null)
 
     // Dentro do app Android o OAuth do Google não funciona, então não oferecemos o botão.
     const [emApp, setEmApp] = useState(false)
@@ -33,6 +36,43 @@ export default function Cadastro() {
         setRedirect(destinoInternoSeguro(parametros.get("redirect")) || "")
         if (parametros.get("tipo") === "empreendedor") setTipo("empreendedor")
     }, [])
+
+    useEffect(() => {
+        if (!mostrarEscolhaGoogle) return
+
+        const focoAnterior = document.activeElement as HTMLElement | null
+        const modal = modalGoogleRef.current
+        const focaveis = modal?.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+        focaveis?.[0]?.focus()
+
+        function aoTeclar(evento: KeyboardEvent) {
+            if (evento.key === "Escape" && !carregandoGoogle) {
+                setMostrarEscolhaGoogle(false)
+                return
+            }
+
+            if (evento.key !== "Tab" || !focaveis?.length) return
+
+            const primeiro = focaveis[0]
+            const ultimo = focaveis[focaveis.length - 1]
+
+            if (evento.shiftKey && document.activeElement === primeiro) {
+                evento.preventDefault()
+                ultimo.focus()
+            } else if (!evento.shiftKey && document.activeElement === ultimo) {
+                evento.preventDefault()
+                primeiro.focus()
+            }
+        }
+
+        document.addEventListener("keydown", aoTeclar)
+        return () => {
+            document.removeEventListener("keydown", aoTeclar)
+            focoAnterior?.focus()
+        }
+    }, [mostrarEscolhaGoogle, carregandoGoogle])
 
     function formatarCNPJ(valor: string) {
         const numeros = valor.replace(/\D/g, "").slice(0, 14)
@@ -67,6 +107,16 @@ export default function Cadastro() {
     async function cadastrar(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault()
 
+        if (!aceite) {
+            toast.error("Aceite os Termos de Uso e a Política de Privacidade para continuar.")
+            return
+        }
+
+        if (![10, 11].includes(telefone.replace(/\D/g, "").length)) {
+            toast.error("Informe um telefone válido com DDD.")
+            return
+        }
+
         if (tipo === "empreendedor") {
             const cnpjNumeros = cnpj.replace(/\D/g, "")
 
@@ -93,6 +143,8 @@ export default function Cadastro() {
                     senha,
                     tipo,
                     cnpj: tipo === "empreendedor" ? cnpjNumeros : null,
+                    aceite_termos: aceite,
+                    aceite_privacidade: aceite,
                 }),
             })
 
@@ -134,7 +186,7 @@ export default function Cadastro() {
     function continuarComGoogle() {
         setCarregandoGoogle(true)
 
-        window.location.href = `/api/auth/google?origem=cadastro&tipo=${tipoGoogle}${redirect ? `&redirect=${encodeURIComponent(redirect)}` : ""}`
+        window.location.href = `/api/auth/google?origem=cadastro&tipo=${tipoGoogle}&consentimento=1${redirect ? `&redirect=${encodeURIComponent(redirect)}` : ""}`
     }
 
     return (
@@ -159,20 +211,24 @@ export default function Cadastro() {
 
                     <div className="mt-10 grid gap-4">
 
-                        <div className="rounded-3xl bg-white/10 p-5 font-bold backdrop-blur">
-                            🛒 Encontre negócios perto de você
+                        <div className="flex items-center gap-4 rounded-3xl border border-white/10 bg-white/10 p-5 font-bold backdrop-blur">
+                            <ShoppingBag size={22} className="text-orange-300" aria-hidden="true" />
+                            Encontre negócios perto de você
                         </div>
 
-                        <div className="rounded-3xl bg-white/10 p-5 font-bold backdrop-blur">
-                            ❤️ Salve seus favoritos
+                        <div className="flex items-center gap-4 rounded-3xl border border-white/10 bg-white/10 p-5 font-bold backdrop-blur">
+                            <Heart size={22} className="text-orange-300" aria-hidden="true" />
+                            Salve seus favoritos
                         </div>
 
-                        <div className="rounded-3xl bg-white/10 p-5 font-bold backdrop-blur">
-                            💬 Converse com vendedores
+                        <div className="flex items-center gap-4 rounded-3xl border border-white/10 bg-white/10 p-5 font-bold backdrop-blur">
+                            <MessageCircle size={22} className="text-cyan-300" aria-hidden="true" />
+                            Converse com vendedores
                         </div>
 
-                        <div className="rounded-3xl bg-white/10 p-5 font-bold backdrop-blur">
-                            🏪 Cadastre seu empreendimento
+                        <div className="flex items-center gap-4 rounded-3xl border border-white/10 bg-white/10 p-5 font-bold backdrop-blur">
+                            <Store size={22} className="text-cyan-300" aria-hidden="true" />
+                            Cadastre seu empreendimento
                         </div>
 
                     </div>
@@ -196,7 +252,8 @@ export default function Cadastro() {
                     <button
                         type="button"
                         onClick={cadastrarComGoogle}
-                        className="press mt-8 flex w-full items-center justify-center gap-3 rounded-2xl border border-cyan-900/10 bg-white py-4 font-bold text-slate-800 shadow-sm transition hover:bg-slate-50 dark:border-cyan-300/10 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                        disabled={!aceite}
+                        className="ui-button ui-button-secondary ui-button-block ui-button-lg mt-8"
                     >
                         <svg
                             width="21"
@@ -229,13 +286,13 @@ export default function Cadastro() {
                     {/* DIVISOR */}
                     <div className="flex items-center gap-4 my-7">
 
-                        <div className="h-px bg-gray-200 flex-1" />
+                        <div className="h-px bg-slate-200 dark:bg-slate-700 flex-1" />
 
-                        <span className="text-sm text-gray-400 font-medium">
+                        <span className="text-sm text-gray-600 dark:text-gray-400 font-medium">
                             ou cadastre com email
                         </span>
 
-                        <div className="h-px bg-gray-200 flex-1" />
+                        <div className="h-px bg-slate-200 dark:bg-slate-700 flex-1" />
 
                     </div>
 
@@ -248,7 +305,7 @@ export default function Cadastro() {
 
                             <label
                                 htmlFor="nome"
-                                className="font-black text-gray-800 dark:text-white"
+                                className="ui-label"
                             >
                                 Nome completo
                             </label>
@@ -260,7 +317,7 @@ export default function Cadastro() {
                                 value={nome}
                                 onChange={(e) => setNome(e.target.value)}
                                 placeholder="Digite seu nome"
-                                className="w-full mt-2 border border-cyan-900/10 bg-slate-50/90 dark:bg-slate-800 rounded-2xl p-4 min-h-12 font-medium outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:text-white"
+                                className="ui-input mt-2 font-medium"
                             />
 
                         </div>
@@ -270,7 +327,7 @@ export default function Cadastro() {
 
                             <label
                                 htmlFor="email"
-                                className="font-black text-gray-800 dark:text-white"
+                                className="ui-label"
                             >
                                 Email
                             </label>
@@ -283,7 +340,7 @@ export default function Cadastro() {
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 placeholder="Digite seu email"
-                                className="w-full mt-2 border border-cyan-900/10 bg-slate-50/90 dark:bg-slate-800 rounded-2xl p-4 min-h-12 font-medium outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:text-white"
+                                className="ui-input mt-2 font-medium"
                             />
 
                         </div>
@@ -293,7 +350,7 @@ export default function Cadastro() {
 
                             <label
                                 htmlFor="telefone"
-                                className="font-black text-gray-800 dark:text-white"
+                                className="ui-label"
                             >
                                 Telefone
                             </label>
@@ -306,7 +363,7 @@ export default function Cadastro() {
                                 value={telefone}
                                 onChange={(e) => setTelefone(e.target.value)}
                                 placeholder="(19) 99999-9999"
-                                className="w-full mt-2 border border-cyan-900/10 bg-slate-50/90 dark:bg-slate-800 rounded-2xl p-4 min-h-12 font-medium outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:text-white"
+                                className="ui-input mt-2 font-medium"
                             />
 
                         </div>
@@ -316,7 +373,7 @@ export default function Cadastro() {
 
                             <label
                                 htmlFor="tipo"
-                                className="font-black text-gray-800 dark:text-white"
+                                className="ui-label"
                             >
                                 Tipo de conta
                             </label>
@@ -325,7 +382,7 @@ export default function Cadastro() {
                                 id="tipo"
                                 value={tipo}
                                 onChange={(e) => alterarTipo(e.target.value)}
-                                className="w-full mt-2 border border-cyan-900/10 bg-slate-50/90 dark:bg-slate-800 rounded-2xl p-4 min-h-12 font-medium outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:text-white"
+                                className="ui-select mt-2 font-medium"
                             >
                                 <option value="cliente">
                                     Cliente
@@ -344,7 +401,7 @@ export default function Cadastro() {
 
                                 <label
                                     htmlFor="cnpj"
-                                    className="font-black text-gray-800 dark:text-white"
+                                    className="ui-label"
                                 >
                                     CNPJ
                                 </label>
@@ -361,7 +418,7 @@ export default function Cadastro() {
                                         setCnpj(formatarCNPJ(e.target.value))
                                     }
                                     placeholder="00.000.000/0000-00"
-                                    className="w-full mt-2 border border-cyan-900/10 bg-slate-50/90 dark:bg-slate-800 rounded-2xl p-4 min-h-12 font-medium outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:text-white"
+                                    className="ui-input mt-2 font-medium"
                                 />
 
                                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
@@ -376,7 +433,7 @@ export default function Cadastro() {
 
                             <label
                                 htmlFor="senha"
-                                className="font-black text-gray-800 dark:text-white"
+                                className="ui-label"
                             >
                                 Senha
                             </label>
@@ -392,7 +449,7 @@ export default function Cadastro() {
                                     value={senha}
                                     onChange={(e) => setSenha(e.target.value)}
                                     placeholder="Crie uma senha"
-                                    className="w-full mt-2 border border-cyan-900/10 bg-slate-50/90 dark:bg-slate-800 rounded-2xl p-4 pr-24 min-h-12 font-medium outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:text-white"
+                                    className="ui-input mt-2 pr-24 font-medium"
                                 />
 
                                 <button
@@ -400,8 +457,9 @@ export default function Cadastro() {
                                     onClick={() => setVerSenha(!verSenha)}
                                     aria-label={verSenha ? "Ocultar senha" : "Mostrar senha"}
                                     aria-pressed={verSenha}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-orange-600 font-black"
+                                    className="ui-button ui-button-ghost ui-button-sm absolute right-2 top-1/2 -translate-y-1/2 px-3 text-orange-700 hover:bg-orange-50 hover:text-orange-700 dark:text-orange-300 dark:hover:bg-orange-500/10"
                                 >
+                                    {verSenha ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
                                     {verSenha ? "Ocultar" : "Ver"}
                                 </button>
 
@@ -410,12 +468,31 @@ export default function Cadastro() {
 
                         </div>
 
+                        <div className="future-surface flex items-start gap-3 rounded-2xl p-4">
+                            <input
+                                id="aceite-termos"
+                                type="checkbox"
+                                checked={aceite}
+                                onChange={(e) => setAceite(e.target.checked)}
+                                required
+                                aria-describedby="aceite-termos-texto"
+                                className="ui-check mt-1"
+                            />
+                            <label htmlFor="aceite-termos" id="aceite-termos-texto" className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                                Li e aceito os{" "}
+                                <Link href="/termos" target="_blank" className="ui-link-action font-black text-cyan-700 underline dark:text-cyan-300">Termos de Uso</Link>
+                                {" "}e a{" "}
+                                <Link href="/politica-privacidade" target="_blank" className="ui-link-action font-black text-cyan-700 underline dark:text-cyan-300">Política de Privacidade</Link>.
+                            </label>
+                        </div>
+
                         {/* CRIAR CONTA */}
                         <button
                             type="submit"
-                            disabled={carregando}
-                            className="press w-full rounded-2xl bg-orange-600 py-5 text-xl font-black text-white shadow-xl shadow-orange-600/20 transition hover:bg-orange-700 disabled:bg-gray-400"
+                            disabled={carregando || !aceite}
+                            className="ui-button ui-button-primary ui-button-lg ui-button-block"
                         >
+                            {carregando ? <span className="ui-spinner" aria-hidden="true" /> : null}
                             {carregando
                                 ? "Criando conta..."
                                 : "Criar conta"}
@@ -430,7 +507,7 @@ export default function Cadastro() {
 
                         <Link
                             href="/login"
-                            className="text-orange-600 font-black ml-2"
+                            className="ui-link-action link-underline ml-2 font-black text-orange-700 hover:text-orange-700 dark:text-orange-300"
                         >
                             Entrar
                         </Link>
@@ -440,8 +517,9 @@ export default function Cadastro() {
                     {/* INÍCIO */}
                     <Link
                         href="/"
-                        className="block text-center mt-6 text-gray-400 hover:text-orange-600 font-bold"
+                        className="ui-button ui-button-ghost ui-button-sm mx-auto mt-6 flex text-slate-600 dark:text-slate-300"
                     >
+                        <ArrowLeft size={16} aria-hidden="true" />
                         Voltar para início
                     </Link>
 
@@ -451,17 +529,24 @@ export default function Cadastro() {
 
             {/* MODAL ESCOLHA GOOGLE */}
             {mostrarEscolhaGoogle && (
-                <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center px-4">
+                <div className="ui-backdrop fixed inset-0 z-[100] flex items-center justify-center px-4">
 
-                    <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-[30px] shadow-2xl p-8">
+                    <div
+                        ref={modalGoogleRef}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="modal-google-titulo"
+                        tabIndex={-1}
+                        className="ui-modal w-full max-w-md rounded-[30px] p-8"
+                    >
 
                         <div className="text-center">
 
-                            <div className="w-16 h-16 mx-auto rounded-2xl bg-orange-100 dark:bg-orange-950/40 flex items-center justify-center text-3xl">
-                                👤
+                            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-100 to-cyan-100 text-orange-700 dark:from-orange-500/15 dark:to-cyan-500/10 dark:text-orange-300">
+                                <UserRound size={30} aria-hidden="true" />
                             </div>
 
-                            <h3 className="text-3xl font-black text-gray-900 dark:text-white mt-5">
+                            <h3 id="modal-google-titulo" className="text-3xl font-black text-gray-900 dark:text-white mt-5">
                                 Qual tipo de conta?
                             </h3>
 
@@ -477,17 +562,14 @@ export default function Cadastro() {
                             <button
                                 type="button"
                                 onClick={() => setTipoGoogle("cliente")}
-                                className={`w-full text-left p-5 rounded-2xl border-2 transition ${
-                                    tipoGoogle === "cliente"
-                                        ? "border-orange-600 bg-orange-50 dark:bg-orange-950/30"
-                                        : "border-gray-200 dark:border-slate-700 hover:border-orange-300"
-                                }`}
+                                aria-pressed={tipoGoogle === "cliente"}
+                                className="ui-choice"
                             >
 
                                 <div className="flex items-center gap-4">
 
-                                    <div className="text-3xl">
-                                        👤
+                                    <div className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-orange-50 text-orange-700 dark:bg-orange-500/10 dark:text-orange-300">
+                                        <UserRound size={23} aria-hidden="true" />
                                     </div>
 
                                     <div>
@@ -510,17 +592,14 @@ export default function Cadastro() {
                             <button
                                 type="button"
                                 onClick={() => setTipoGoogle("empreendedor")}
-                                className={`w-full text-left p-5 rounded-2xl border-2 transition ${
-                                    tipoGoogle === "empreendedor"
-                                        ? "border-orange-600 bg-orange-50 dark:bg-orange-950/30"
-                                        : "border-gray-200 dark:border-slate-700 hover:border-orange-300"
-                                }`}
+                                aria-pressed={tipoGoogle === "empreendedor"}
+                                className="ui-choice"
                             >
 
                                 <div className="flex items-center gap-4">
 
-                                    <div className="text-3xl">
-                                        🏪
+                                    <div className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-cyan-50 text-cyan-800 dark:bg-cyan-500/10 dark:text-cyan-300">
+                                        <Store size={23} aria-hidden="true" />
                                     </div>
 
                                     <div>
@@ -542,22 +621,19 @@ export default function Cadastro() {
                         </div>
 
                         {tipoGoogle === "empreendedor" && (
-                            <div className="mt-6 p-4 rounded-2xl bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-900">
-
-                                <p className="text-sm text-orange-800 dark:text-orange-200 font-bold">
-                                    🔐 O cadastro de empreendedor pelo Google também exigirá um CNPJ.
-                                </p>
-
+                            <div className="mt-6 flex items-start gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-4 text-orange-800 dark:border-orange-900 dark:bg-orange-950/30 dark:text-orange-200">
+                                <LockKeyhole size={20} className="mt-0.5 flex-none" aria-hidden="true" />
+                                <p className="text-sm font-bold">O cadastro de empreendedor pelo Google também exigirá um CNPJ.</p>
                             </div>
                         )}
 
-                        <div className="flex gap-3 mt-7">
+                        <div className="mt-7 flex flex-wrap gap-3">
 
                             <button
                                 type="button"
                                 onClick={() => setMostrarEscolhaGoogle(false)}
                                 disabled={carregandoGoogle}
-                                className="flex-1 border border-gray-300 dark:border-slate-700 text-gray-700 dark:text-gray-200 font-bold py-4 rounded-2xl hover:bg-gray-50 dark:hover:bg-slate-800 transition"
+                                className="ui-button ui-button-secondary flex-1"
                             >
                                 Cancelar
                             </button>
@@ -565,9 +641,10 @@ export default function Cadastro() {
                             <button
                                 type="button"
                                 onClick={continuarComGoogle}
-                                disabled={carregandoGoogle}
-                                className="flex-1 bg-orange-600 hover:bg-orange-700 disabled:bg-gray-400 text-white font-black py-4 rounded-2xl transition"
+                                disabled={carregandoGoogle || !aceite}
+                                className="ui-button ui-button-primary flex-1"
                             >
+                                {carregandoGoogle && <span className="ui-spinner" aria-hidden="true" />}
                                 {carregandoGoogle
                                     ? "Abrindo Google..."
                                     : "Continuar"}

@@ -1,6 +1,8 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
+import { ArrowRight, ArrowUp, Download, Mail } from "lucide-react"
 import { useEffect, useState } from "react"
 
 export default function Footer() {
@@ -57,7 +59,7 @@ export default function Footer() {
           <div className="grid gap-10 border-b border-white/10 pb-12 lg:grid-cols-[1.25fr_1fr]">
             <div>
               <Link href="/" className="inline-flex items-center gap-3 rounded-2xl" aria-label="Lá da Vendinha — página inicial">
-                <img src="/marca.png" alt="" width={48} height={48} className="h-12 w-12 rounded-2xl object-cover shadow-lg shadow-orange-700/20" />
+                <Image src="/marca.png" alt="" width={48} height={48} className="h-12 w-12 rounded-2xl object-cover shadow-lg shadow-orange-700/20" />
                 <span className="text-2xl font-black">Lá da Vendinha</span>
               </Link>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-300">
@@ -65,9 +67,10 @@ export default function Footer() {
               </p>
               <a
                 href="mailto:contato@ladavendinha.com"
-                className="mt-6 inline-flex min-h-12 items-center rounded-2xl border border-cyan-300/30 px-5 font-bold text-cyan-100 transition hover:bg-cyan-300/10"
+                className="ui-button ui-button-secondary mt-6 border-white/15 bg-white/5 text-cyan-100 shadow-none hover:bg-white/10"
               >
-                ✉ contato@ladavendinha.com
+                <Mail size={18} aria-hidden="true" />
+                contato@ladavendinha.com
               </a>
             </div>
 
@@ -76,8 +79,9 @@ export default function Footer() {
               <p className="mt-2 text-base leading-relaxed text-slate-300">
                 Use as categorias ou a busca no topo para encontrar o que procura. A plataforma pode ser usada no celular e no computador.
               </p>
-              <Link href="/sobre" className="mt-5 inline-flex min-h-11 items-center font-black text-orange-300 hover:text-orange-200">
-                Conheça o projeto →
+              <Link href="/sobre" className="ui-link-action link-underline mt-5 inline-flex min-h-11 items-center gap-2 font-black text-orange-300 hover:text-orange-200">
+                Conheça o projeto
+                <ArrowRight size={17} aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -89,7 +93,7 @@ export default function Footer() {
                 <ul className="mt-4 space-y-3">
                   {grupo.links.map(([texto, href]) => (
                     <li key={href}>
-                      <Link href={href} className="link-underline inline-flex min-h-10 items-center text-base text-slate-300 transition hover:text-cyan-200">
+                      <Link href={href} className="ui-link-action link-underline inline-flex min-h-10 items-center text-base text-slate-300 transition hover:text-cyan-200">
                         {texto}
                       </Link>
                     </li>
@@ -110,11 +114,15 @@ export default function Footer() {
                 <a
                   href="/LaDaVendinha.apk"
                   download
-                  className="press inline-flex min-h-12 items-center gap-2 rounded-2xl bg-gradient-to-br from-orange-500 to-orange-700 px-6 font-black text-white shadow-lg shadow-orange-700/20 transition hover:from-orange-600 hover:to-orange-800"
+                  className="ui-button ui-button-primary"
                 >
-                  ⬇ Baixar para Android
+                  <Download size={18} aria-hidden="true" />
+                  Baixar para Android
                 </a>
-                <span className="text-sm text-slate-400">Arquivo .apk · ~6,5 MB · só para celular Android</span>
+                <span className="text-sm text-slate-400">Arquivo .apk · somente para celular Android</span>
+                <a href="/LaDaVendinha.apk.sha256" download className="ui-link-action link-underline text-sm text-cyan-200 hover:text-cyan-100">
+                  Verificar SHA-256
+                </a>
               </div>
             </div>
 
@@ -132,10 +140,10 @@ export default function Footer() {
           <div className="flex flex-col gap-4 border-t border-white/10 pt-7 text-base text-slate-400 lg:flex-row lg:items-center lg:justify-between">
             <p>© 2026 Lá da Vendinha.</p>
             <nav aria-label="Links legais" className="flex flex-wrap gap-x-6 gap-y-3">
-              <Link href="/politica-privacidade" className="link-underline inline-flex min-h-10 items-center transition hover:text-cyan-200">
+              <Link href="/politica-privacidade" className="ui-link-action link-underline inline-flex min-h-10 items-center transition hover:text-cyan-200">
                 Política de Privacidade
               </Link>
-              <Link href="/termos" className="link-underline inline-flex min-h-10 items-center transition hover:text-cyan-200">
+              <Link href="/termos" className="ui-link-action link-underline inline-flex min-h-10 items-center transition hover:text-cyan-200">
                 Termos de Uso
               </Link>
             </nav>
@@ -147,11 +155,11 @@ export default function Footer() {
       <button
         type="button"
         onClick={voltarAoTopo}
-        className="press fixed bottom-5 right-5 z-50 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-600 text-xl font-black text-white shadow-xl transition hover:bg-orange-700 sm:bottom-6 sm:right-6"
+        className="ui-icon-button fixed bottom-5 right-5 z-50 border-orange-400/30 bg-gradient-to-br from-orange-700 to-orange-900 text-white shadow-brand-glow hover:from-orange-800 hover:to-orange-950 sm:bottom-6 sm:right-6"
         aria-label="Voltar ao topo"
         title="Voltar ao topo"
       >
-        ↑
+        <ArrowUp size={20} aria-hidden="true" />
       </button>
     </footer>
   )

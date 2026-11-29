@@ -118,9 +118,9 @@ export default function ListaAgendamentos({ papel, idNegocio, titulo }: ListaAge
           type="button"
           onClick={carregar}
           disabled={carregando}
-          className="press inline-flex min-h-11 items-center gap-2 rounded-2xl border border-cyan-900/15 px-4 text-sm font-black text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-cyan-300/20 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="ui-button ui-button-secondary ui-button-sm"
         >
-          <RefreshCw size={17} className={carregando ? "animate-spin" : ""} aria-hidden="true" />
+          {carregando ? <span className="ui-spinner" aria-hidden="true" /> : <RefreshCw size={17} aria-hidden="true" />}
           Atualizar
         </button>
       </div>
@@ -132,7 +132,11 @@ export default function ListaAgendamentos({ papel, idNegocio, titulo }: ListaAge
       )}
 
       {carregando && !agendamentos.length ? (
-        <p className="mt-6 py-8 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Carregando agendamentos...</p>
+        <div className="mt-6 space-y-3" role="status" aria-label="Carregando agendamentos">
+          <span className="sr-only">Carregando agendamentos...</span>
+          <div className="ui-skeleton h-24 rounded-2xl" />
+          <div className="ui-skeleton h-24 rounded-2xl" />
+        </div>
       ) : !agendamentos.length ? (
         <div className="mt-6 rounded-2xl border border-dashed border-cyan-900/20 p-8 text-center dark:border-cyan-300/20">
           <CalendarDays size={30} className="mx-auto text-cyan-700 dark:text-cyan-300" aria-hidden="true" />
@@ -143,8 +147,8 @@ export default function ListaAgendamentos({ papel, idNegocio, titulo }: ListaAge
               : "As solicitações dos clientes aparecerão nesta lista."}
           </p>
           {papel === "cliente" && (
-            <Link href="/negocio" className="mt-4 inline-flex min-h-11 items-center font-black text-cyan-700 hover:text-cyan-800 dark:text-cyan-300">
-              Explorar negócios →
+            <Link href="/negocio" className="ui-button ui-button-accent ui-button-sm ui-link-action mt-4">
+              Explorar negócios <span aria-hidden="true">→</span>
             </Link>
           )}
         </div>
@@ -173,14 +177,14 @@ export default function ListaAgendamentos({ papel, idNegocio, titulo }: ListaAge
                       Duração estimada: {agendamento.duracao_minutos} min
                     </p>
                   </div>
-                  <span className={`rounded-full px-3 py-1 text-xs font-black ${coresStatus[agendamento.status]}`}>
+                  <span className={`ui-chip ${coresStatus[agendamento.status]}`}>
                     {statusAgendamento[agendamento.status]}
                   </span>
                 </div>
 
                 <div className="mt-4 grid gap-2 text-sm text-slate-600 dark:text-slate-300 sm:grid-cols-2">
                   {agendamento.negocio && (
-                    <Link href={`/negocio/${agendamento.negocio.id_negocio}`} className="flex items-center gap-2 font-bold hover:text-cyan-700 dark:hover:text-cyan-300">
+                    <Link href={`/negocio/${agendamento.negocio.id_negocio}`} className="ui-link-action flex items-center gap-2 font-bold text-cyan-800 hover:text-cyan-900 dark:text-cyan-300 dark:hover:text-cyan-200">
                       <Store size={16} aria-hidden="true" />
                       {agendamento.negocio.nome}
                     </Link>
@@ -207,7 +211,7 @@ export default function ListaAgendamentos({ papel, idNegocio, titulo }: ListaAge
                         type="button"
                         onClick={() => alterarStatus(agendamento.id_agendamento, "confirmado")}
                         disabled={ocupado}
-                        className="press inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                        className="ui-button ui-button-success ui-button-sm"
                       >
                         <Check size={16} aria-hidden="true" /> Confirmar
                       </button>
@@ -217,7 +221,7 @@ export default function ListaAgendamentos({ papel, idNegocio, titulo }: ListaAge
                         type="button"
                         onClick={() => alterarStatus(agendamento.id_agendamento, "recusado")}
                         disabled={ocupado}
-                        className="press inline-flex min-h-11 items-center gap-2 rounded-xl border border-red-200 px-4 text-sm font-black text-red-700 transition hover:bg-red-50 disabled:opacity-60 dark:border-red-900/50 dark:text-red-300 dark:hover:bg-red-950/30"
+                        className="ui-button ui-button-ghost ui-button-sm text-red-700 hover:bg-red-50 hover:text-red-800 dark:text-red-300 dark:hover:bg-red-950/30 dark:hover:text-red-200"
                       >
                         <X size={16} aria-hidden="true" /> Recusar
                       </button>
@@ -227,7 +231,7 @@ export default function ListaAgendamentos({ papel, idNegocio, titulo }: ListaAge
                         type="button"
                         onClick={() => alterarStatus(agendamento.id_agendamento, "concluido")}
                         disabled={ocupado}
-                        className="press inline-flex min-h-11 items-center gap-2 rounded-xl bg-cyan-700 px-4 text-sm font-black text-white transition hover:bg-cyan-800 disabled:opacity-60"
+                        className="ui-button ui-button-accent ui-button-sm"
                       >
                         <CheckCircle2 size={16} aria-hidden="true" /> Concluir
                       </button>
@@ -237,7 +241,7 @@ export default function ListaAgendamentos({ papel, idNegocio, titulo }: ListaAge
                         type="button"
                         onClick={() => alterarStatus(agendamento.id_agendamento, "cancelado")}
                         disabled={ocupado}
-                        className="press inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-black text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="ui-button ui-button-secondary ui-button-sm"
                       >
                         <X size={16} aria-hidden="true" /> Cancelar
                       </button>

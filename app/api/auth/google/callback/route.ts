@@ -5,8 +5,13 @@ import prisma from "../../../../lib/prisma"
 import { opcoesCookieSessao } from "../../../../lib/auth"
 import { criarCookieSessao } from "../../../../lib/sessao"
 import { destinoInternoSeguro } from "../../../../lib/redirect"
+import { VERSOES_LEGAIS } from "../../../../lib/legal"
+import { limitarRequisicao } from "../../../../lib/rate-limit"
 
 export async function GET(req: Request) {
+  const bloqueio = limitarRequisicao(req, "google-callback", 30, 60 * 60 * 1000)
+  if (bloqueio) return bloqueio
+
   try {
     const { searchParams } = new URL(req.url)
 
@@ -51,6 +56,13 @@ export async function GET(req: Request) {
     const redirect = redirectMatch
       ? destinoInternoSeguro(decodeURIComponent(redirectMatch[1]))
       : null
+
+    const consentimentoMatch = cookieHeader.match(
+      /(?:^|;\s*)google_oauth_consentimento=([^;]+)/
+    )
+    const consentimento = consentimentoMatch
+      ? decodeURIComponent(consentimentoMatch[1]) === "1"
+      : false
 
     // =====================================================
     // GOOGLE RETORNOU ERRO
@@ -246,6 +258,12 @@ export async function GET(req: Request) {
     // =====================================================
 
     if (!usuario) {
+      if (!consentimento) {
+        return NextResponse.redirect(
+          new URL(`/auth/google-success?erro=consentimento`, req.url)
+        )
+      }
+
       const senhaAleatoria =
         crypto.randomBytes(32).toString("hex")
 
@@ -266,7 +284,14 @@ export async function GET(req: Request) {
             email,
             senha: senhaHash,
             tipo: ehNovoEmpreendedor ? "empreendedor" : "cliente",
-            foto_perfil: fotoPerfil
+            foto_perfil: fotoPerfil,
+            consentimentos: {
+              create: {
+                politica_privacidade: VERSOES_LEGAIS.politica_privacidade,
+                termos_uso: VERSOES_LEGAIS.termos_uso,
+                aceito: true,
+              },
+            },
           }
         })
 
@@ -435,6 +460,19 @@ export async function GET(req: Request) {
 
     resposta.cookies.set(
       "google_oauth_redirect",
+      "",
+      {
+        httpOnly: true,
+        secure:
+          process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 0,
+        path: "/"
+      }
+    )
+
+    resposta.cookies.set(
+      "google_oauth_consentimento",
       "",
       {
         httpOnly: true,

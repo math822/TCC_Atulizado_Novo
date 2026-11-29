@@ -9,4 +9,5 @@ google-services.json
 android/.gradle/
 android/**/build/
 android/local.properties
+android/keystore.properties
 android/capacitor.build.gradle

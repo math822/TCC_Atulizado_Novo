@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { CalendarDays, ExternalLink, MessageCircle, Plus } from "lucide-react"
 import { useEffect, useState } from "react"
 import toast from "react-hot-toast"
 import Navbar from "../../components/Navbar"
@@ -87,9 +88,12 @@ export default function Dashboard() {
   if (carregando) {
     return (
       <main className="min-h-screen text-slate-950 dark:text-white flex items-center justify-center">
-        <h1 className="text-4xl font-black text-orange-600">
-          Carregando dashboard...
-        </h1>
+        <div role="status" className="flex items-center gap-3">
+          <span className="ui-spinner text-orange-700 dark:text-orange-300" aria-hidden="true" />
+          <h1 className="text-2xl font-black text-orange-700 dark:text-orange-300">
+            Carregando dashboard...
+          </h1>
+        </div>
       </main>
     )
   }
@@ -117,36 +121,41 @@ export default function Dashboard() {
               <div className="mt-8 flex flex-wrap gap-4">
                 <Link
                   href="/cadastrar-negocio"
-                  className="press rounded-2xl bg-orange-600 px-6 py-4 font-black text-white shadow-lg shadow-orange-600/20 transition hover:bg-orange-700"
+                  className="ui-button ui-button-primary ui-button-lg"
                 >
-                  + Cadastrar negócio
+                  <Plus size={19} aria-hidden="true" />
+                  Cadastrar negócio
                 </Link>
 
                 <Link
                   href="/produtos"
-                  className="press rounded-2xl border-2 border-cyan-600/30 px-6 py-4 font-black text-cyan-700 transition hover:bg-cyan-50 dark:text-cyan-300 dark:hover:bg-slate-800"
+                  className="ui-button ui-button-accent ui-button-lg"
                 >
-                  + Cadastrar produto
+                  <Plus size={19} aria-hidden="true" />
+                  Cadastrar produto
                 </Link>
 
                 <Link
                   href="/mensagens"
-                  className="press rounded-2xl border-2 border-cyan-600/30 px-6 py-4 font-black text-cyan-700 transition hover:bg-cyan-50 dark:text-cyan-300 dark:hover:bg-slate-800"
+                  className="ui-button ui-button-secondary ui-button-lg"
                 >
-                  💬 Mensagens
+                  <MessageCircle size={19} aria-hidden="true" />
+                  Mensagens
                 </Link>
 
                 <Link
                   href="/dashboard/agendamentos"
-                  className="press rounded-2xl border-2 border-cyan-600/30 px-6 py-4 font-black text-cyan-700 transition hover:bg-cyan-50 dark:text-cyan-300 dark:hover:bg-slate-800"
+                  className="ui-button ui-button-secondary ui-button-lg"
                 >
+                  <CalendarDays size={19} aria-hidden="true" />
                   Agenda de atendimentos
                 </Link>
 
                 <Link
                   href="/"
-                  className="press rounded-2xl border-2 border-cyan-900/10 px-6 py-4 font-black text-slate-800 transition hover:bg-slate-50 dark:border-cyan-300/10 dark:text-white dark:hover:bg-slate-800"
+                  className="ui-button ui-button-ghost ui-button-lg"
                 >
+                  <ExternalLink size={19} aria-hidden="true" />
                   Ver site
                 </Link>
               </div>
@@ -182,7 +191,7 @@ export default function Dashboard() {
             <p className="font-bold text-slate-600 dark:text-slate-300">
               Negócios cadastrados
             </p>
-            <h2 className="mt-4 text-6xl font-black text-orange-600">
+            <h2 className="mt-4 text-6xl font-black text-orange-700 dark:text-orange-300">
               {negocios.length}
             </h2>
           </div>
@@ -191,7 +200,7 @@ export default function Dashboard() {
             <p className="font-bold text-slate-600 dark:text-slate-300">
               Produtos cadastrados
             </p>
-            <h2 className="mt-4 text-6xl font-black text-orange-600">
+            <h2 className="mt-4 text-6xl font-black text-orange-700 dark:text-orange-300">
               {produtos.length}
             </h2>
           </div>
@@ -200,7 +209,7 @@ export default function Dashboard() {
             <p className="font-bold text-slate-600 dark:text-slate-300">
               Status
             </p>
-            <h2 className="mt-4 text-4xl font-black text-green-600">
+            <h2 className="mt-4 text-4xl font-black text-green-700 dark:text-green-300">
               Ativo
             </h2>
           </div>
@@ -212,8 +221,9 @@ export default function Dashboard() {
             <div className="mb-8 flex items-center justify-between">
               <h2 className="text-3xl font-black">Meus negócios</h2>
 
-              <Link href="/cadastrar-negocio" className="link-underline font-black text-orange-600">
-                + Novo
+              <Link href="/cadastrar-negocio" className="ui-link-action inline-flex items-center gap-1 font-black text-orange-700 dark:text-orange-300">
+                <Plus size={16} aria-hidden="true" />
+                Novo
               </Link>
             </div>
 
@@ -236,7 +246,7 @@ export default function Dashboard() {
                         alt={negocio.nome}
                         onError={(event) => {
                           event.currentTarget.onerror = null
-                          event.currentTarget.src = "/categorias/alimentacao-futuro-v2.png"
+                          event.currentTarget.src = "/categorias/alimentacao-futuro.png"
                         }}
                         className="h-full w-full object-cover"
                       />
@@ -257,14 +267,14 @@ export default function Dashboard() {
                     <div className="mt-5 flex flex-wrap gap-3">
                       <Link
                         href={`/negocio/${negocio.id_negocio}`}
-                        className="press rounded-2xl bg-orange-600 px-5 py-3 font-black text-white transition hover:bg-orange-700"
+                        className="ui-button ui-button-primary ui-button-sm"
                       >
                         Ver
                       </Link>
 
                       <Link
                         href={`/editar-negocio/${negocio.id_negocio}`}
-                        className="press rounded-2xl bg-cyan-500/15 px-5 py-3 font-black text-cyan-700 transition hover:bg-cyan-500/25 dark:text-cyan-200"
+                        className="ui-button ui-button-secondary ui-button-sm"
                       >
                         Editar
                       </Link>
@@ -272,7 +282,7 @@ export default function Dashboard() {
                       {negocio.agendamento_ativo && (
                         <Link
                           href={`/dashboard/agendamentos?id_negocio=${negocio.id_negocio}`}
-                          className="press rounded-2xl bg-cyan-500/15 px-5 py-3 font-black text-cyan-700 transition hover:bg-cyan-500/25 dark:text-cyan-200"
+                          className="ui-button ui-button-accent ui-button-sm"
                         >
                           Agenda
                         </Link>
@@ -288,8 +298,9 @@ export default function Dashboard() {
             <div className="mb-8 flex items-center justify-between">
               <h2 className="text-3xl font-black">Produtos</h2>
 
-              <Link href="/produtos" className="link-underline font-black text-orange-600">
-                + Novo
+              <Link href="/produtos" className="ui-link-action inline-flex items-center gap-1 font-black text-orange-700 dark:text-orange-300">
+                <Plus size={16} aria-hidden="true" />
+                Novo
               </Link>
             </div>
 
@@ -312,7 +323,7 @@ export default function Dashboard() {
                       {produto.descricao || "Sem descrição"}
                     </p>
 
-                    <p className="mt-2 font-black text-orange-600">
+                    <p className="mt-2 font-black text-orange-700 dark:text-orange-300">
                       {moedaBR(produto.preco)}
                     </p>
                   </div>
@@ -320,14 +331,15 @@ export default function Dashboard() {
                   <div className="flex gap-2">
                     <Link
                       href={`/editar-produto/${produto.id_produto}`}
-                      className="press rounded-2xl bg-cyan-500/15 px-4 py-3 font-black text-cyan-700 transition hover:bg-cyan-500/25 dark:text-cyan-200"
+                      className="ui-button ui-button-secondary ui-button-sm"
                     >
                       Editar
                     </Link>
 
                     <button
+                      type="button"
                       onClick={() => apagarProduto(produto.id_produto)}
-                      className="press rounded-2xl bg-red-500 px-4 py-3 font-black text-white transition hover:bg-red-600"
+                      className="ui-button ui-button-danger ui-button-sm"
                     >
                       Apagar
                     </button>

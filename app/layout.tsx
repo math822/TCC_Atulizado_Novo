@@ -58,7 +58,15 @@ export default function RootLayout({
       <body className={`${inter.variable} bg-white dark:bg-slate-950 text-gray-900 dark:text-gray-100 transition-colors duration-300 antialiased`}>
         <Providers>
           <SiteEffects />
-          {children}
+          <a
+            href="#conteudo-principal"
+            className="sr-only z-[200] rounded-2xl bg-cyan-800 px-5 py-3 font-black text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+          >
+            Pular para o conteúdo
+          </a>
+          <div id="conteudo-principal" tabIndex={-1} className="outline-none">
+            {children}
+          </div>
 
           <CookieBanner />
           <Confirmar />
@@ -68,8 +76,10 @@ export default function RootLayout({
             toastOptions={{
               duration: 3000,
               style: {
-                background: "#fff",
-                color: "#111",
+                background: "var(--ui-surface-strong)",
+                color: "var(--ui-text)",
+                border: "1px solid var(--ui-line)",
+                boxShadow: "var(--ui-shadow)",
                 borderRadius: "20px",
                 padding: "16px",
                 fontWeight: "700"

@@ -9,7 +9,9 @@
     "lint": "next lint",
     "db:push": "prisma db push",
     "db:deploy": "prisma migrate deploy",
-    "db:seed": "node prisma/seed.js"
+    "db:seed": "node prisma/seed.js",
+    "apk:build": "node scripts/preparar-apk.js",
+    "apk:checksum": "node scripts/preparar-apk.js --checksum-only"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",

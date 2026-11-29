@@ -4,9 +4,6 @@ import { useEffect, useState, use } from "react"
 import Navbar from "../../../components/Navbar"
 import Footer from "../../../components/Footer"
 
-const campo =
-  "w-full rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 min-h-12 font-medium text-slate-900 outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
-
 export default function EditarProdutoPage({
   params
 }: {
@@ -119,9 +116,10 @@ export default function EditarProdutoPage({
   if (carregando) {
     return (
       <main className="flex min-h-screen items-center justify-center text-slate-950 dark:text-white">
-        <h1 className="text-4xl font-black text-orange-600">
+        <p role="status" className="flex items-center gap-3 text-2xl font-black text-orange-600">
+          <span className="ui-spinner" aria-hidden="true" />
           Carregando produto...
-        </h1>
+        </p>
       </main>
     )
   }
@@ -131,7 +129,7 @@ export default function EditarProdutoPage({
       <Navbar />
 
       <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6">
-        <div className="future-card overflow-hidden rounded-[40px]">
+        <div className="future-card ui-card overflow-hidden rounded-[40px]">
 
           <div className="relative overflow-hidden border-b border-cyan-900/10 px-10 py-12 dark:border-cyan-300/10">
             <div className="future-grid pointer-events-none absolute inset-0" />
@@ -148,44 +146,44 @@ export default function EditarProdutoPage({
           <form onSubmit={salvarProduto} className="space-y-6 p-8 sm:p-10">
 
             <div>
-              <label className="mb-2 block font-bold text-slate-700 dark:text-slate-200" htmlFor="nome-do-produto">
+              <label className="ui-label mb-2" htmlFor="nome-do-produto">
                 Nome do produto
               </label>
               <input
-                id="nome-do-produto" required value={nome} onChange={(e) => setNome(e.target.value)} className={campo} />
+                id="nome-do-produto" required value={nome} onChange={(e) => setNome(e.target.value)} className="ui-input" />
             </div>
 
             <div>
-              <label className="mb-2 block font-bold text-slate-700 dark:text-slate-200" htmlFor="descricao">
+              <label className="ui-label mb-2" htmlFor="descricao">
                 Descrição
               </label>
               <textarea
-                id="descricao" value={descricao} onChange={(e) => setDescricao(e.target.value)} className={`${campo} h-40`} />
+                id="descricao" value={descricao} onChange={(e) => setDescricao(e.target.value)} className="ui-textarea h-40" />
             </div>
 
             <div>
-              <label className="mb-2 block font-bold text-slate-700 dark:text-slate-200" htmlFor="imagem-url">
+              <label className="ui-label mb-2" htmlFor="imagem-url">
                 Imagem (URL) <span className="font-normal text-slate-400">— opcional</span>
               </label>
               <input
-                id="imagem-url-span-classname-font-nor" type="url" value={imagem} onChange={(e) => setImagem(e.target.value)} placeholder="https://exemplo.com/foto.jpg" className={campo} />
+                id="imagem-url" type="url" value={imagem} onChange={(e) => setImagem(e.target.value)} placeholder="https://exemplo.com/foto.jpg" className="ui-input" />
             </div>
 
             <div className="grid gap-5 md:grid-cols-2">
               <div>
-                <label className="mb-2 block font-bold text-slate-700 dark:text-slate-200" htmlFor="preco">
+                <label className="ui-label mb-2" htmlFor="preco">
                   Preço
                 </label>
                 <input
-                  id="preco" required type="number" min="0" step="0.01" value={preco} onChange={(e) => setPreco(e.target.value)} className={campo} />
+                  id="preco" required type="number" min="0" step="0.01" value={preco} onChange={(e) => setPreco(e.target.value)} className="ui-input" />
               </div>
 
               <div>
-                <label className="mb-2 block font-bold text-slate-700 dark:text-slate-200" htmlFor="status">
+                <label className="ui-label mb-2" htmlFor="status">
                   Status
                 </label>
                 <select
-                  id="status" value={status} onChange={(e) => setStatus(e.target.value)} className={campo}>
+                  id="status" value={status} onChange={(e) => setStatus(e.target.value)} className="ui-select">
                   <option value="disponivel">Disponível</option>
                   <option value="indisponivel">Indisponível</option>
                 </select>
@@ -193,14 +191,17 @@ export default function EditarProdutoPage({
             </div>
 
             <button
+              type="submit"
               disabled={salvando}
-              className="press w-full rounded-2xl bg-orange-600 py-5 text-xl font-black text-white shadow-xl shadow-orange-600/20 transition hover:bg-orange-700 disabled:bg-gray-400"
+              className="ui-button ui-button-primary ui-button-lg ui-button-block"
+              aria-busy={salvando}
             >
+              {salvando && <span className="ui-spinner" aria-hidden="true" />}
               {salvando ? "Salvando..." : "Salvar alterações"}
             </button>
 
             {mensagem && (
-              <p className="text-center font-bold text-orange-700">{mensagem}</p>
+              <p role="status" className="text-center font-bold text-orange-700 dark:text-orange-300">{mensagem}</p>
             )}
 
           </form>

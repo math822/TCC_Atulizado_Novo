@@ -1,3 +1,5 @@
+import { ExternalLink } from "lucide-react"
+
 type Props = {
   latitude?: number | null
   longitude?: number | null
@@ -15,7 +17,7 @@ export default function MapaNegocio({ latitude, longitude, nome, endereco }: Pro
 
   if (!consulta) {
     return (
-      <div className="flex min-h-56 items-center justify-center rounded-3xl bg-slate-100 p-6 text-center font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+      <div className="ui-card flex min-h-56 items-center justify-center p-6 text-center font-bold text-slate-600 dark:text-slate-300">
         Endereço no mapa não informado.
       </div>
     )
@@ -33,7 +35,7 @@ export default function MapaNegocio({ latitude, longitude, nome, endereco }: Pro
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(consulta)}`
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-cyan-900/10 dark:border-cyan-300/10">
+    <div className="ui-card overflow-hidden">
       <iframe
         title={`Mapa de ${nome}`}
         src={`${origem}?${parametros.toString()}`}
@@ -46,8 +48,9 @@ export default function MapaNegocio({ latitude, longitude, nome, endereco }: Pro
         href={link}
         target="_blank"
         rel="noreferrer"
-        className="press flex min-h-12 items-center justify-center bg-cyan-700 px-5 font-black text-white transition hover:bg-cyan-800"
+        className="ui-button ui-button-accent ui-button-block"
       >
+        <ExternalLink size={18} aria-hidden="true" />
         Abrir no Google Maps
       </a>
     </div>

@@ -1,96 +1,69 @@
-# Como gerar o APK do "Lá da Vendinha" (celular Android)
+# Como gerar o APK do Lá da Vendinha
 
-Este projeto já está configurado com o **Capacitor**: o app é uma "casca"
-(WebView) que abre o site ao vivo **https://ladavendinha-tcc.vercel.app**.
-Ou seja, o app mostra sempre a versão mais recente do site — mas **precisa de
-internet** para funcionar.
+O projeto usa Capacitor para abrir o site publicado em `https://ladavendinha-tcc.vercel.app` dentro de um WebView. O app precisa de internet e acompanha as atualizações do site sem precisar ser recompilado.
 
-O único passo que ainda NÃO dá para fazer automaticamente aqui é compilar o
-`.apk`, porque isso exige o **Android Studio** (que traz o Java + Android SDK).
-Sua máquina ainda não tem isso. Instale uma vez e depois é só repetir o
-"Gerar o APK".
+## Pré-requisitos
 
----
+- Android Studio com Android SDK instalado.
+- Java compatível com o Gradle. O script `scripts/preparar-apk.js` detecta automaticamente o JBR do Android Studio no Windows quando `JAVA_HOME` não está definido.
+- Dependências do projeto instaladas com `npm install`.
 
-## 1) Instalar o Android Studio (uma vez só)
+## Gerar o APK pela linha de comando
 
-1. Baixe em https://developer.android.com/studio (botão **Download Android Studio**).
-2. Instale aceitando o padrão. Ele já baixa o **Android SDK** junto no primeiro
-   início (siga o "Setup Wizard" e clique *Finish* até terminar).
-3. Pronto — isso já instala o Java (JDK 17) e o SDK que a compilação precisa.
+Na raiz do projeto:
 
-> Peso: ~1–2 GB. É normal demorar um pouco na primeira vez.
-
----
-
-## 2) Abrir o projeto do app
-
-1. Abra o **Android Studio**.
-2. **File > Open**.
-3. Selecione a pasta **`android`** que está dentro do projeto
-   (`C:\Users\User\Documents\TCC\TCC_Atulizado_Novo\android`) e clique **OK**.
-4. Espere o Gradle sincronizar (barra embaixo, "Gradle sync finished").
-   Na primeira vez ele baixa mais algumas dependências — deixe terminar.
-
----
-
-## 3) Gerar o APK
-
-**Jeito mais fácil (pelo menu):**
-
-1. Menu **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
-2. Espere terminar. Vai aparecer um aviso **"APK(s) generated successfully"**.
-3. Clique em **locate** — o arquivo fica em:
-   `android/app/build/outputs/apk/debug/app-debug.apk`
-
-Esse `app-debug.apk` é o que você manda para o celular (por cabo, Drive,
-WhatsApp etc.), toca nele e instala. Como é versão "de teste", o Android vai
-avisar "app de fonte desconhecida" — é só autorizar.
-
-**Jeito por linha de comando (alternativa):**
-
-Abra o terminal (PowerShell) dentro da pasta `android` e rode:
-
-```
-.\gradlew assembleDebug
+```bash
+npm run apk:build
 ```
 
-O APK sai no mesmo caminho: `app\build\outputs\apk\debug\app-debug.apk`.
+O script executa `npx cap sync android`, compila o APK, copia o artefato para `public/LaDaVendinha.apk` e gera `public/LaDaVendinha.apk.sha256`.
 
----
+Para regenerar apenas o checksum:
 
-## 4) Testar direto no celular (opcional, sem gerar arquivo)
+```bash
+npm run apk:checksum
+```
 
-Conecte o celular por USB com **Opções de desenvolvedor + Depuração USB**
-ativadas e clique no botão verde **Run ▶** no Android Studio. O app instala e
-abre sozinho.
+A versão atual está definida em `android/app/build.gradle` como `versionCode 2` e `versionName "1.1"`.
 
----
+## Assinatura release
 
-## Depois de mudar o site
+Para distribuir uma versão de produção, crie um keystore release e um arquivo `android/keystore.properties` com este formato:
 
-O app abre o site ao vivo, então **não precisa recompilar** para atualizar
-conteúdo — basta publicar o site na Vercel como já fazemos. Recompilar o APK
-só se mudar algo no próprio app (ícone, nome, permissões).
+```properties
+storeFile=../upload-keystore.jks
+storePassword=SENHA_DO_KEYSTORE
+keyAlias=ladavendinha
+keyPassword=SENHA_DA_CHAVE
+```
 
----
+O caminho do `storeFile` é resolvido a partir da pasta `android`. Guarde o keystore e as senhas em local seguro e não os commite. Com esse arquivo presente, `npm run apk:build` executa `assembleRelease` e assina o APK automaticamente.
 
-## Avisos importantes (leia antes de apresentar)
+Sem o keystore, o script bloqueia a compilação por padrão. Para testes locais explícitos, é possível permitir temporariamente o APK de depuração:
 
-- **Login com Google**: dentro do WebView o Google costuma bloquear o pop-up de
-  login. Para o app, prefira o **login tradicional (e-mail + senha)**. No site
-  normal (navegador) o Google continua funcionando.
-- **Localização**: já deixei o app com permissão de GPS. Na primeira vez que
-  tocar em "Usar minha localização" o celular pede autorização — aceite.
-- **Ícone**: por enquanto o app usa o ícone padrão do Capacitor. Se quiser um
-  ícone com a cara do Lá da Vendinha, me avisa que eu gero a imagem e troco os
-  arquivos `mipmap`.
-- **Internet**: sem conexão o app mostra a tela "Sem conexão" (fiz um fallback).
+```bash
+ALLOW_DEBUG_APK=true npm run apk:build
+```
 
----
+O APK de depuração não deve ser distribuído como versão de produção.
 
-## Se você quiser um APK "de loja" (release, assinado)
+## Gerar pelo Android Studio
 
-O `app-debug.apk` já serve para instalar e demonstrar. Um APK de **release**
-assinado só é necessário para publicar na Play Store. Se um dia precisar, me
-avisa que eu configuro a assinatura (keystore) e o `build release`.
+1. Abra a pasta `android` no Android Studio.
+2. Aguarde a sincronização do Gradle.
+3. Use **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
+4. O artefato de depuração fica em `android/app/build/outputs/apk/debug/app-debug.apk`.
+5. Para release, selecione a variante `release` e configure a assinatura.
+
+## Instalar e testar
+
+1. Copie o APK para o celular.
+2. Toque no arquivo e autorize a instalação de apps desconhecidos somente se a fonte for confiável.
+3. Conecte o celular por USB com depuração USB ativada para usar o botão **Run** do Android Studio.
+
+## Observações
+
+- O login com Google pode ser bloqueado pelo WebView. No app, prefira e-mail e senha.
+- A localização solicita autorização do Android na primeira utilização.
+- Sem internet, o WebView não consegue carregar a plataforma.
+- O APK atualmente em `public/` foi gerado em modo de depuração para demonstração. Antes de distribuição pública, gere e assine uma versão release.

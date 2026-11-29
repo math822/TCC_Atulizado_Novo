@@ -2,8 +2,12 @@ import { NextResponse } from "next/server"
 import { Prisma } from "@prisma/client"
 import prisma from "../../lib/prisma"
 import { sessaoObrigatoria } from "../../lib/auth"
+import { limitarRequisicao } from "../../lib/rate-limit"
 
 export async function POST(req: Request) {
+  const bloqueio = limitarRequisicao(req, "avaliacao", 30, 60 * 60 * 1000)
+  if (bloqueio) return bloqueio
+
   try {
     const body = await req.json()
     const sessao = await sessaoObrigatoria(body.id_usuario)

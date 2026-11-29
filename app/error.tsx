@@ -16,7 +16,7 @@ export default function ErrorPagina({
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-white px-4 text-slate-950 dark:bg-slate-950 dark:text-white">
-      <div className="w-full max-w-lg rounded-[32px] border border-cyan-900/10 bg-white p-10 text-center shadow-2xl dark:border-cyan-300/10 dark:bg-slate-900">
+      <div className="ui-card w-full max-w-lg p-10 text-center">
         <div className="text-6xl">😵</div>
 
         <h1 className="mt-6 text-3xl font-black">Algo deu errado</h1>
@@ -36,14 +36,14 @@ export default function ErrorPagina({
           <button
             type="button"
             onClick={reset}
-            className="press min-h-12 rounded-2xl bg-orange-600 px-6 font-black text-white transition hover:bg-orange-700"
+            className="ui-button ui-button-primary"
           >
             Tentar novamente
           </button>
 
           <Link
             href="/"
-            className="press min-h-12 rounded-2xl border-2 border-cyan-900/10 px-6 font-black text-slate-700 transition hover:bg-slate-50 dark:border-cyan-300/10 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="ui-button ui-button-secondary"
           >
             Ir para o início
           </Link>

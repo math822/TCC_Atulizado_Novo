@@ -80,7 +80,7 @@ export default function CompletarCadastro() {
       <Navbar />
 
       <div className="flex flex-1 items-center justify-center px-6 py-12">
-        <div className="future-surface w-full max-w-xl rounded-[40px] p-10">
+        <div className="future-surface ui-card w-full max-w-xl rounded-[40px] p-10">
           <img
             src="/marca.png"
             alt=""
@@ -99,11 +99,11 @@ export default function CompletarCadastro() {
             Conclua seu cadastro de empreendedor informando o CNPJ da sua empresa.
           </p>
 
-          <form onSubmit={concluir} className="mt-8 space-y-6">
+          <form onSubmit={concluir} className="mt-8 space-y-6" aria-busy={carregando}>
             <div>
               <label
                 htmlFor="cnpj"
-                className="font-black text-gray-800 dark:text-white"
+                className="ui-label"
               >
                 CNPJ da empresa
               </label>
@@ -118,15 +118,16 @@ export default function CompletarCadastro() {
                 value={cnpj}
                 onChange={(e) => setCnpj(formatarCNPJ(e.target.value))}
                 placeholder="00.000.000/0000-00"
-                className="mt-2 w-full rounded-2xl border border-cyan-900/10 bg-slate-50/90 p-4 text-base font-medium outline-none transition focus:border-cyan-600 focus:bg-white dark:border-cyan-300/10 dark:bg-slate-800 dark:text-white"
+                className="ui-input mt-2 font-medium"
               />
             </div>
 
             <button
               type="submit"
               disabled={carregando}
-              className="press w-full rounded-2xl bg-orange-600 py-5 text-xl font-black text-white shadow-xl shadow-orange-600/20 transition hover:bg-orange-700 disabled:bg-gray-400"
+              className="ui-button ui-button-primary ui-button-lg ui-button-block"
             >
+              {carregando && <span className="ui-spinner" aria-hidden="true" />}
               {carregando ? "Enviando..." : "Concluir cadastro"}
             </button>
           </form>

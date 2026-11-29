@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client"
 import prisma from "../../lib/prisma"
 import { lerSessao } from "../../lib/auth"
 import { categoriaPermiteAgendamento } from "../../lib/agendamento"
+import { limitarRequisicao } from "../../lib/rate-limit"
 
 const duracaoPadraoMinutos = 60
 
@@ -68,6 +69,9 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const bloqueio = limitarRequisicao(req, "agendamento", 30, 60 * 60 * 1000)
+  if (bloqueio) return bloqueio
+
   try {
     const sessao = await lerSessao()
     if (!sessao) return erroSessao()

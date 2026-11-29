@@ -30,6 +30,8 @@ model Usuario {
   conversas_como_cliente      Conversa[] @relation("cliente_conversas")
   conversas_como_empreendedor Conversa[] @relation("empreendedor_conversas")
   mensagens_enviadas          Mensagem[] @relation("mensagens_remetente")
+  consentimentos              Consentimento[]
+  tokens_redefinicao_senha    TokenRedefinicaoSenha[]
 }
 
 model Negocio {
@@ -245,6 +247,34 @@ model Notificacao {
 
   @@index([id_usuario, lida, data])
   @@map("notificacao")
+}
+
+model Consentimento {
+  id_consentimento     String   @id @default(uuid())
+  id_usuario           String
+  politica_privacidade String
+  termos_uso           String
+  aceito               Boolean  @default(true)
+  data                 DateTime @default(now())
+
+  usuario Usuario @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade)
+
+  @@index([id_usuario, data])
+  @@map("consentimento")
+}
+
+model TokenRedefinicaoSenha {
+  id_token   String    @id @default(uuid())
+  id_usuario String
+  token_hash String    @unique
+  expira_em  DateTime
+  usado_em   DateTime?
+  criado_em  DateTime  @default(now())
+
+  usuario Usuario @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade)
+
+  @@index([id_usuario, expira_em])
+  @@map("token_redefinicao_senha")
 }
 
 enum StatusAgendamento {

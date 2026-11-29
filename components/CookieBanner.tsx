@@ -31,7 +31,7 @@ export default function CookieBanner() {
     <aside
       aria-label="Aviso de cookies"
       aria-live="polite"
-      className="future-card animate-pop fixed bottom-4 left-4 right-4 z-[60] mx-auto max-w-5xl rounded-3xl p-5 text-slate-950 shadow-2xl dark:text-white sm:p-6"
+      className="ui-card animate-pop fixed bottom-4 left-4 right-4 z-[60] mx-auto max-w-5xl rounded-3xl p-5 text-slate-950 dark:text-white sm:p-6"
     >
       <div className="flex flex-col gap-5 md:flex-row md:items-center">
         <div className="flex flex-1 items-start gap-4">
@@ -44,10 +44,10 @@ export default function CookieBanner() {
               Usamos cookies necessários para manter sua sessão e garantir o funcionamento da plataforma. Cookies não essenciais só serão utilizados com sua autorização.
             </p>
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold">
-              <Link href="/politica-privacidade" className="link-underline text-cyan-700 hover:text-cyan-800 dark:text-cyan-300 dark:hover:text-cyan-200">
+              <Link href="/politica-privacidade" className="ui-link-action link-underline text-cyan-700 hover:text-cyan-800 dark:text-cyan-300 dark:hover:text-cyan-200">
                 Política de Privacidade
               </Link>
-              <Link href="/termos" className="link-underline text-cyan-700 hover:text-cyan-800 dark:text-cyan-300 dark:hover:text-cyan-200">
+              <Link href="/termos" className="ui-link-action link-underline text-cyan-700 hover:text-cyan-800 dark:text-cyan-300 dark:hover:text-cyan-200">
                 Termos de Uso
               </Link>
             </div>
@@ -58,14 +58,14 @@ export default function CookieBanner() {
           <button
             type="button"
             onClick={() => salvarConsentimento(true)}
-            className="press inline-flex min-h-12 items-center justify-center rounded-2xl bg-orange-600 px-5 text-sm font-black text-white shadow-lg shadow-orange-600/20 transition hover:bg-orange-700"
+            className="ui-button ui-button-primary"
           >
             Aceitar cookies
           </button>
           <button
             type="button"
             onClick={() => salvarConsentimento(false)}
-            className="press inline-flex min-h-12 items-center justify-center rounded-2xl border border-cyan-900/15 bg-white px-5 text-sm font-black text-slate-700 transition hover:bg-slate-50 dark:border-cyan-300/20 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="ui-button ui-button-secondary"
           >
             Apenas necessários
           </button>

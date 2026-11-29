@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server"
 import crypto from "crypto"
 import { destinoInternoSeguro } from "../../../lib/redirect"
+import { limitarRequisicao } from "../../../lib/rate-limit"
 
 export async function GET(req: Request) {
+  const bloqueio = limitarRequisicao(req, "google-oauth", 30, 60 * 60 * 1000)
+  if (bloqueio) return bloqueio
+
   try {
     const clientId = process.env.GOOGLE_CLIENT_ID
 
@@ -28,6 +32,7 @@ export async function GET(req: Request) {
         : "cliente"
 
     const redirect = destinoInternoSeguro(searchParams.get("redirect"))
+    const consentimento = searchParams.get("consentimento") === "1"
 
     const redirectUri =
       process.env.GOOGLE_REDIRECT_URI ||
@@ -79,6 +84,14 @@ export async function GET(req: Request) {
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       maxAge: redirect ? 600 : 0,
+      path: "/",
+    })
+
+    resposta.cookies.set("google_oauth_consentimento", consentimento ? "1" : "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: consentimento ? 600 : 0,
       path: "/",
     })
 

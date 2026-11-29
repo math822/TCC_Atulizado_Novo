@@ -1,26 +1,33 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
+import { ArrowRight, RotateCw } from "lucide-react"
 import Reveal from "./Reveal"
 
 const imagens: Record<string, string> = {
-  Artesanato: "/categorias/artesanato-futuro-v2.png",
-  Beleza: "/categorias/beleza-futuro-v2.png",
-  Alimentação: "/categorias/alimentacao-futuro-v2.png",
-  Informática: "/categorias/informatica-futuro-v2.png",
-  Moda: "/categorias/moda-futuro-v2.png",
-  Serviços: "/categorias/servicos-futuro-v2.png",
+  Artesanato: "/categorias/artesanato-futuro.png",
+  Beleza: "/categorias/beleza-futuro.png",
+  Alimentação: "/categorias/alimentacao-futuro.png",
+  Informática: "/categorias/informatica-futuro.png",
+  Moda: "/categorias/moda-futuro.png",
+  Serviços: "/categorias/servicos-futuro.png",
 }
 
-export default function CategoryGrid() {
-  const [categorias, setCategorias] = useState<any[]>([])
-  const [carregando, setCarregando] = useState(true)
+export default function CategoryGrid({ initialCategorias = [] }: { initialCategorias?: any[] }) {
+  const [categorias, setCategorias] = useState<any[]>(initialCategorias)
+  const [carregando, setCarregando] = useState(initialCategorias.length === 0)
   const [erro, setErro] = useState(false)
   const [recarregar, setRecarregar] = useState(0)
+  const primeiraCarga = useRef(true)
 
   useEffect(() => {
+    if (primeiraCarga.current && initialCategorias.length > 0) {
+      primeiraCarga.current = false
+      return
+    }
+    primeiraCarga.current = false
     async function carregar() {
       setCarregando(true)
       setErro(false)
@@ -38,7 +45,7 @@ export default function CategoryGrid() {
       setCarregando(false)
     }
     carregar()
-  }, [recarregar])
+  }, [recarregar, initialCategorias])
 
   return (
     <section id="categorias" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
@@ -54,15 +61,25 @@ export default function CategoryGrid() {
         </div>
         <Link
           href="/categorias"
-          className="press link-underline inline-flex min-h-12 items-center justify-center rounded-2xl border-2 border-cyan-700 px-5 font-black text-cyan-800 transition hover:bg-cyan-50 dark:border-cyan-300 dark:text-cyan-200 dark:hover:bg-cyan-950/30"
+          className="ui-button ui-button-secondary ui-button-lg"
         >
-          Ver todas as categorias →
+          Ver todas as categorias
+          <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </div>
 
       {carregando && (
-        <div role="status" className="future-surface rounded-3xl py-10 text-center text-lg font-black text-orange-700 dark:text-orange-300">
-          Carregando categorias...
+        <div role="status" aria-label="Carregando categorias" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2].map((item) => (
+            <div key={item} className="future-card overflow-hidden rounded-[28px]">
+              <div className="ui-skeleton aspect-[16/10]" />
+              <div className="space-y-3 p-6">
+                <div className="ui-skeleton h-6 w-2/3 rounded-full" />
+                <div className="ui-skeleton h-4 w-full rounded-full" />
+                <div className="ui-skeleton h-4 w-4/5 rounded-full" />
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
@@ -72,8 +89,9 @@ export default function CategoryGrid() {
           <button
             type="button"
             onClick={() => setRecarregar((valor) => valor + 1)}
-            className="press mt-5 min-h-11 rounded-2xl bg-cyan-700 px-6 font-black text-white transition hover:bg-cyan-800"
+            className="ui-button ui-button-accent mt-5"
           >
+            <RotateCw size={17} aria-hidden="true" />
             Tentar novamente
           </button>
         </div>
@@ -90,11 +108,11 @@ export default function CategoryGrid() {
           <Reveal key={categoria.id_categoria} delay={i * 60} variant="scale">
             <Link
               href={`/categorias/${encodeURIComponent(categoria.nome)}`}
-              className="future-card shine hover-rise group block h-full overflow-hidden rounded-[28px]"
+              className="ui-card ui-card-interactive group block h-full overflow-hidden rounded-[28px]"
             >
               <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-800">
                 <Image
-                  src={imagens[categoria.nome] || "/categorias/alimentacao-futuro-v2.png"}
+                  src={imagens[categoria.nome] || "/categorias/alimentacao-futuro.png"}
                   alt={`Categoria ${categoria.nome}`}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -110,7 +128,9 @@ export default function CategoryGrid() {
                   <h3 className="text-2xl font-black text-slate-950 transition-colors group-hover:text-orange-700 dark:text-white dark:group-hover:text-orange-300">
                     {categoria.nome}
                   </h3>
-                  <span aria-hidden="true" className="text-2xl font-black text-cyan-700 transition-transform group-hover:translate-x-1 dark:text-cyan-300">→</span>
+                  <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cyan-50 text-cyan-700 transition-transform group-hover:translate-x-1 dark:bg-cyan-500/10 dark:text-cyan-300">
+                    <ArrowRight size={21} />
+                  </span>
                 </div>
                 <p className="mt-2 text-base leading-relaxed text-slate-600 dark:text-slate-300">
                   {categoria.descricao || "Veja os negócios disponíveis nesta categoria."}

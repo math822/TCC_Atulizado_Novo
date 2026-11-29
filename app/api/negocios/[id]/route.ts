@@ -60,8 +60,8 @@ export async function GET(
       )
     }
 
-    const podeVerTelefone = sessao?.id_usuario === negocio.id_usuario
-    return NextResponse.json(podeVerTelefone ? negocio : { ...negocio, telefone: undefined })
+    const dono = sessao?.id_usuario === negocio.id_usuario
+    return NextResponse.json(dono ? negocio : { ...negocio, telefone: undefined, chave_pix: undefined })
   } catch (error) {
     return NextResponse.json(
       { error: "Erro ao buscar negócio" },

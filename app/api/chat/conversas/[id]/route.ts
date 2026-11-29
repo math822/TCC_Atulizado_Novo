@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import prisma from "../../../../lib/prisma"
 import { sessaoObrigatoria } from "../../../../lib/auth"
 import { validarUrlImagem } from "../../../../lib/imagem"
+import { limitarRequisicao } from "../../../../lib/rate-limit"
 
 const TAMANHO_MAX_TEXTO = 2000
 
@@ -83,6 +84,9 @@ export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const bloqueio = limitarRequisicao(req, "enviar-mensagem", 120, 60 * 60 * 1000)
+  if (bloqueio) return bloqueio
+
   try {
     const { id } = await params
     const body = await req.json()
